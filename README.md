@@ -4,8 +4,15 @@ POS para un taller de corte láser: tickets, materiales, placas y pedacería, di
 acomodo de piezas con **Nestbolt** y un panel para **TraceDraw**. Funciona en **Linux** y **Windows**,
 con una app para **Android**, y todas las computadoras y teléfonos se conectan por **Tailscale**.
 
-Los programas ya vienen compilados: basta con descargar el repositorio
-(**Code › Download ZIP**, o `git clone`) e instalar.
+## Descargar
+Lo más fácil: en **Releases** (columna derecha de la página del repositorio) descarga el instalador:
+- **Windows:** `PuntoCorte-Setup-X.Y.Z.exe` → ábrelo (instala en `C:\PuntoCorte` y abre la configuración).
+- **Linux:** `punto-corte-linux-X.Y.Z.run` → `bash punto-corte-linux-X.Y.Z.run` (instala en `~/punto-corte`).
+- **Android:** `punto-corte-X.Y.Z.apk`.
+
+Volver a abrir el instalador de una versión nueva **actualiza** sin tocar tus datos.
+También puedes usar el repositorio tal cual: los programas ya vienen compilados
+(**Code › Download ZIP** o `git clone`).
 
 ```
 punto-corte-linux/     POS para Linux (instalar.sh)
@@ -65,6 +72,13 @@ Tailscale, la IP del servidor (`servidor.conf`), la cuenta del administrador, la
 datos, el secreto de las sesiones (`pos/servidor/.env`), la clave de la carpeta compartida
 (`compartir.conf`), la base de datos, los archivos de los tickets, los respaldos y la firma de la app
 de Android. No subas esos archivos.
+
+## Publicar una versión nueva (para quien mantiene el repositorio)
+1. Cambia el número en `VERSION` y sube los cambios.
+2. Crea la etiqueta: `git tag v2.1.0 && git push origin v2.1.0`.
+3. GitHub (Actions › Release) arma los instaladores y publica la Release sola, en unos minutos.
+
+Sin GitHub Actions: `release/crear-release.sh 2.1.0 --publicar` (necesita `nsis`, `makeself`, `zip` y `gh`).
 
 ## Más detalles
 - Linux: `punto-corte-linux/LEEME.md` · Windows: `punto-corte-windows/LEEME.md`

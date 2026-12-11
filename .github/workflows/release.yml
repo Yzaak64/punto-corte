@@ -1,0 +1,27 @@
+# Al subir una etiqueta vX.Y.Z (git tag v2.1.0 && git push origin v2.1.0) GitHub crea los instaladores
+# y publica la Release. También se puede lanzar a mano desde la pestaña Actions.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión (por ejemplo 2.1.0)'
+        required: true
+permissions:
+  contents: write
+jobs:
+  instaladores:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: sudo apt-get update && sudo apt-get install -y nsis makeself zip
+      - name: Crear y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ github.event.inputs.version }}"
+          [ -z "$V" ] && V="${GITHUB_REF_NAME#v}"
+          release/crear-release.sh "$V" --publicar

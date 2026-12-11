@@ -23,3 +23,6 @@ android/out/
 # Compilación
 **/target/
 __pycache__/
+
+# Instaladores creados por release/crear-release.sh
+dist/
