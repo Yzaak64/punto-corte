@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Sin permisos especiales: la ventana solo muestra el POS local.","local":true,"windows":["principal"],"permissions":[]}}

@@ -1,0 +1,260 @@
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+}
+
+html,
+body {
+margin: 0;
+padding: 0;
+min-height: 100%;
+font-family: var(--fuente);
+background: var(--fondo);
+color: var(--texto);
+line-height: 1.45;
+}
+
+a {
+color: #60a5fa;
+text-decoration: none;
+}
+
+a:hover {
+text-decoration: underline;
+}
+
+.oculto {
+display: none !important;
+}
+
+.texto-suave {
+color: var(--texto-suave);
+}
+
+.texto-error {
+color: var(--texto-error);
+font-weight: 500;
+}
+
+/* Inputs, selects y textareas */
+input,
+select,
+textarea {
+width: 100%;
+padding: 8px 10px;
+border-radius: var(--radio-sm);
+border: 1px solid var(--borde);
+background: var(--input-fondo);
+color: var(--texto);
+font-family: inherit;
+font-size: 0.92rem;
+}
+
+input[type="file"] {
+padding: 5px;
+background: transparent;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+outline: none;
+border-color: var(--primario);
+}
+
+input[readonly] {
+opacity: 0.85;
+background: var(--panel-secundario);
+}
+
+label {
+display: block;
+margin-bottom: 4px;
+font-size: 0.84rem;
+color: var(--texto-suave);
+}
+
+/* Botones */
+button {
+cursor: pointer;
+border: 1px solid transparent;
+border-radius: var(--radio-sm);
+padding: 8px 12px;
+font-family: inherit;
+font-size: 0.88rem;
+font-weight: 600;
+color: var(--texto);
+background: var(--secundario);
+transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+button:hover {
+opacity: 0.95;
+}
+
+button:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+
+.btn-sm {
+padding: 4px 8px;
+font-size: 0.78rem;
+}
+
+.btn-primario {
+background: var(--primario);
+}
+
+.btn-primario:hover {
+background: var(--primario-hover);
+}
+
+.btn-secundario {
+background: var(--secundario);
+}
+
+.btn-secundario:hover {
+background: var(--secundario-hover);
+}
+
+.btn-verde {
+background: var(--verde);
+}
+
+.btn-verde:hover {
+background: var(--verde-hover);
+}
+
+.btn-amarillo {
+background: var(--amarillo);
+}
+
+.btn-amarillo:hover {
+background: var(--amarillo-hover);
+}
+
+.btn-rojo {
+background: var(--rojo);
+}
+
+.btn-rojo:hover {
+background: var(--rojo-hover);
+}
+
+/* Badges de estado */
+.badge {
+display: inline-block;
+padding: 2px 8px;
+border-radius: var(--radio-pill);
+font-size: 0.76rem;
+font-weight: 700;
+white-space: nowrap;
+}
+
+.badge.verde,
+.badge.online {
+background: var(--verde);
+color: #ffffff;
+}
+
+.badge.amarillo {
+background: var(--amarillo);
+color: #ffffff;
+}
+
+.badge.rojo,
+.badge.offline {
+background: var(--rojo);
+color: #ffffff;
+}
+
+.badge.azul {
+background: var(--azul);
+color: #ffffff;
+}
+
+.badge.gris {
+background: var(--gris);
+color: #ffffff;
+}
+
+/* Tablas */
+.tabla-contenedor {
+width: 100%;
+overflow-x: auto;
+border: 1px solid var(--borde);
+border-radius: var(--radio-md);
+background: var(--panel);
+}
+
+table {
+width: 100%;
+border-collapse: collapse;
+font-size: 0.88rem;
+}
+
+th,
+td {
+padding: 9px 10px;
+text-align: left;
+border-bottom: 1px solid var(--borde);
+vertical-align: top;
+}
+
+th {
+background: var(--panel-secundario);
+color: var(--texto-suave);
+font-size: 0.8rem;
+text-transform: uppercase;
+letter-spacing: 0.03em;
+}
+
+tbody tr:hover {
+background: rgba(255, 255, 255, 0.02);
+}
+
+.td-desc {
+max-width: 260px;
+word-break: break-word;
+}
+
+.lista-simple {
+margin: 6px 0;
+padding-left: 18px;
+}
+
+.lista-simple li {
+margin-bottom: 4px;
+}
+
+
+/* FIX-SELECT-DARK-CONTRAST */
+select,
+select option,
+select optgroup {
+  background-color: #111827 !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+select:focus,
+select:hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* WebKitGTK (app de escritorio en Linux) dibuja los select con el tema GTK y
+   ignora el fondo oscuro: se quita la apariencia nativa y se pinta la flecha. */
+:root { color-scheme: dark; }
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2394a3b8' stroke-width='2'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+}
+select[multiple] { background-image: none !important; padding-right: 10px; }

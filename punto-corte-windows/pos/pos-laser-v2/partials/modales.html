@@ -1,0 +1,712 @@
+<!-- MODAL: NUEVO / EDITAR TICKET -->
+<div id="modal-ticket" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-ticket">
+<div class="modal-contenido" style="max-width:1180px; width:96%;">
+<div class="modal-cabecera">
+<h2 id="titulo-modal-ticket">Ticket de Corte / Pedido</h2>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-ticket')">✖</button>
+</div>
+
+<form id="form-ticket">
+<input type="hidden" id="tk-id" />
+
+<!-- Cabecera del Ticket -->
+<div class="fila-form">
+<div>
+<label for="tk-cliente">Cliente *</label>
+<input type="text" id="tk-cliente" list="datalist-tk-clientes" required autocomplete="off" />
+</div>
+<div>
+<label for="tk-telefono">Teléfono</label>
+<input type="text" id="tk-telefono" autocomplete="off" />
+</div>
+<div>
+<label for="tk-lugar">Lugar (opcional)</label>
+<input
+type="text"
+id="tk-lugar"
+list="datalist-lugares"
+placeholder="Ej. Taller, Centro, Domicilio..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="tk-link">Link</label>
+<input
+type="url"
+id="tk-link"
+list="datalist-enlaces-compra"
+placeholder="https://..."
+autocomplete="off"
+/>
+</div>
+</div>
+
+<div class="fila-form">
+<div>
+<label for="tk-fecha-tentativa">Fecha tentativa entrega</label>
+<input type="date" id="tk-fecha-tentativa" />
+</div>
+<div>
+<label for="tk-fecha-evento">Fecha evento / entrega final</label>
+<input type="date" id="tk-fecha-evento" />
+</div>
+<div>
+<label for="tk-total">Total ($) *</label>
+<input type="number" step="0.01" min="0" id="tk-total" value="0" required />
+</div>
+<div>
+<label for="tk-anticipo">Anticipo acordado ($)</label>
+<input type="number" step="0.01" min="0" id="tk-anticipo" value="0" />
+</div>
+<div>
+<label for="tk-monto-pagado">Monto pagado ($)</label>
+<input type="number" step="0.01" min="0" id="tk-monto-pagado" value="0" />
+</div>
+</div>
+
+<div class="fila-form">
+<div>
+<label for="tk-estado-produccion">Estado producción</label>
+<select id="tk-estado-produccion">
+<option value="pendiente">Pendiente</option>
+<option value="cotizacion">Cotización</option>
+<option value="por_disenar">Diseño</option>
+<option value="por_cortar">Corte</option>
+<option value="correccion">Corrección</option>
+<option value="listo">Listo</option>
+<option value="entregado">Entregado</option>
+</select>
+</div>
+<div>
+<label for="tk-estado-pago">Estado de pago</label>
+<select id="tk-estado-pago">
+<option value="pendiente_pago">Pendiente de pago</option>
+<option value="anticipo">Anticipo</option>
+<option value="pagado">Pagado</option>
+</select>
+</div>
+<div>
+<label for="tk-disenador">Responsable diseño</label>
+<input type="text" id="tk-disenador" autocomplete="off" />
+</div>
+<div>
+<label for="tk-operador">Responsable corte</label>
+<input type="text" id="tk-operador" autocomplete="off" />
+</div>
+<div>
+<label>Costo parcial calculado ($)</label>
+<input type="text" id="tk-costo-material" readonly value="$0.00" />
+</div>
+</div>
+
+<div class="campo-form">
+<label for="tk-descripcion">Descripción del trabajo *</label>
+<input
+type="text"
+id="tk-descripcion"
+list="datalist-tk-descripciones"
+placeholder="Ej. Letrero en MDF 3mm, 50 llaveros acrílico..."
+required
+autocomplete="off"
+/>
+</div>
+
+<!-- ESPACIO 1: STOCK / INVENTARIO (PRODUCTOS HECHOS A LA VENTA) -->
+<div class="seccion-modal">
+<div class="seccion-cabecera">
+<h3>📦 Stock / Inventario (Productos hechos a la venta)</h3>
+<button type="button" id="btn-agregar-inventario-ticket" class="btn-secundario btn-sm">
+➕ Agregar Producto de Inventario
+</button>
+</div>
+<div id="contenedor-inventario-ticket"></div>
+</div>
+
+<!-- MATERIALES: cada uno se captura según su unidad (cm², L, cm, piezas…) -->
+<div class="seccion-modal">
+<div class="seccion-cabecera">
+<h3>🪵 Materiales y partes parciales</h3>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btn-agregar-material-ticket" class="btn-secundario btn-sm">➕ Agregar material</button>
+<button type="button" id="btn-agregar-otro-ticket" class="btn-amarillo btn-sm">✨ Otro (material nuevo)</button>
+</div>
+</div>
+<div class="filtros-materiales-ticket">
+<div>
+<label for="tk-filtro-proveedor">Proveedor</label>
+<select id="tk-filtro-proveedor"><option value="">Todos los proveedores</option></select>
+</div>
+<div>
+<label for="tk-filtro-material">Buscar material</label>
+<input type="search" id="tk-filtro-material" placeholder="Ej. MDF, pintura, acrílico…" autocomplete="off" />
+</div>
+<div><label>&nbsp;</label><small id="tk-filtro-info" class="texto-suave"></small></div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>MATERIAL</th>
+<th>USO</th>
+<th>MEDIDA / CANTIDAD</th>
+<th>TOTAL USADO</th>
+<th>COSTO ($)</th>
+<th>PROVEEDOR</th>
+<th>CORTE (SVG)</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="contenedor-materiales-ticket"></tbody>
+</table>
+</div>
+
+<!-- Aviso en texto normal sobre disponibilidad de pedacería cuando se elige "Nuevo" -->
+<p id="aviso-pedaceria-ticket" class="texto-suave" style="margin-top:8px;"></p>
+
+<div class="fila-form" style="margin-top:10px;">
+<div>
+<label>Área total estimada (cm²)</label>
+<input type="text" id="tk-area-total" readonly value="0 cm²" />
+</div>
+<div>
+<label for="tk-mano-obra">Corte / Diseño / Mano de obra ($)</label>
+<input type="number" step="0.01" min="0" id="tk-mano-obra" value="0" />
+</div>
+<input type="hidden" id="tk-saldo" value="$0.00" />
+</div>
+<div id="tk-resumen-cobro" class="resumen-cobro"></div>
+<p id="tk-aviso-precios" class="sugerencia-box oculto" style="margin-top:8px;"></p>
+</div>
+
+<!-- Archivos e imagen de referencia -->
+<div class="seccion-modal">
+<div class="fila-form">
+<div>
+<label>Imágenes de referencia</label>
+<div id="zona-pegar-imagen" class="zona-imagenes" tabindex="0" role="button" aria-label="Agregar imágenes de referencia">
+<strong>Pega con Ctrl+V</strong>, arrastra imágenes aquí o <span class="enlace">haz clic para elegir</span>
+</div>
+<input type="file" id="tk-imagen-ref" accept="image/*" multiple class="oculto" />
+<div id="galeria-imagenes-ref" class="galeria-imagenes"></div>
+</div>
+<div>
+<label for="tk-archivos">Archivo de corte / diseño de referencia</label>
+<input type="file" id="tk-archivos" multiple />
+<div id="lista-archivos-actuales" class="texto-suave"></div>
+</div>
+</div>
+
+<div class="campo-form">
+<label for="tk-notas">Notas internas</label>
+<textarea id="tk-notas" rows="2" placeholder="Observaciones del corte, potencia, tolerancias..."></textarea>
+</div>
+</div>
+
+<!-- Alerta de bloqueo por compras pendientes -->
+<div id="alerta-bloqueo-compras-ticket" class="sugerencia-box oculto" style="border-color: var(--rojo);"></div>
+
+<!-- Caja de confirmación antes de guardar -->
+<div id="confirmacion-guardado-box" class="sugerencia-box oculto">
+<p id="confirmacion-guardado-texto"></p>
+<div style="display:flex; gap:8px;">
+<button type="button" id="btn-confirmar-guardar-ticket" class="btn-verde btn-sm">
+Confirmar y guardar
+</button>
+<button type="button" id="btn-cancelar-confirmacion-ticket" class="btn-secundario btn-sm">
+Revisar datos
+</button>
+</div>
+</div>
+
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-ticket')">Cancelar</button>
+<button type="submit" id="btn-guardar-ticket" class="btn-primario">Guardar Ticket</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: CREAR MATERIAL / PROVEEDOR AL VUELO ("OTRO" DESDE TICKET) -->
+<div id="modal-otro-ticket" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:680px;">
+<div class="modal-cabecera">
+<h3>✨ Crear Material / Proveedor al Vuelo ("Otro")</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-otro-ticket')">✖</button>
+</div>
+<form id="form-otro-ticket">
+<p class="texto-suave" style="margin-bottom:10px;">
+Como es un material nuevo que todavía no tienes, se agrega a <strong>Compras</strong> (🚨 urgente, ligado a este ticket) y a <strong>Proveedores</strong>. Aparece en <strong>Materiales</strong> cuando marques la compra como comprada, y lo que use este ticket queda apartado para él. Si no sabes el precio o el proveedor, pon un <strong>precio estimado</strong> y complétalo después en Compras → ✏️.</p>
+<div class="fila-form">
+<div>
+<label for="otro-articulo">Material *</label>
+<input type="text" id="otro-articulo" required placeholder="Ej. Pintura acrílica blanca, Acrílico espejo 3mm" autocomplete="off" />
+</div>
+<div>
+<label for="otro-unidad">Se mide en *</label>
+<select id="otro-unidad"></select>
+</div>
+</div>
+<div class="fila-form" id="otro-bloque-medidas">
+<div>
+<label for="otro-ancho">Ancho de la placa (cm)</label>
+<input type="number" step="0.01" min="0" id="otro-ancho" value="0" />
+</div>
+<div>
+<label for="otro-alto">Alto de la placa (cm)</label>
+<input type="number" step="0.01" min="0" id="otro-alto" value="0" />
+</div>
+</div>
+<div class="fila-form oculto" id="otro-bloque-contenido">
+<div>
+<label for="otro-contenido" id="otro-etiqueta-contenido">Cuánto trae una presentación</label>
+<input type="number" step="0.001" min="0.001" id="otro-contenido" value="1" />
+<small class="texto-suave">Ej. botella de 1 L → 1 · rollo de 50 m de cinta en cm → 5000</small>
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="otro-precio">Precio de una presentación ($)</label>
+<input type="number" step="0.01" min="0" id="otro-precio" value="0" />
+</div>
+<div>
+<label style="display:flex; align-items:center; gap:6px; margin-top:22px;">
+<input type="checkbox" id="otro-precio-estimado" style="width:auto;" checked />
+Es un precio estimado (aún no sé el real)
+</label>
+</div>
+</div>
+<details>
+<summary class="texto-suave">Proveedor y dónde comprarlo (opcional, se puede completar después)</summary>
+<div class="fila-form">
+<div>
+<label for="otro-proveedor">Proveedor</label>
+<input type="text" id="otro-proveedor" list="datalist-prov" autocomplete="off" />
+</div>
+<div>
+<label for="otro-telefono">Teléfono</label>
+<input type="text" id="otro-telefono" autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="otro-lugar">Lugar</label>
+<input type="text" id="otro-lugar" list="datalist-lugares" autocomplete="off" />
+</div>
+<div>
+<label for="otro-link">Link</label>
+<input type="url" id="otro-link" list="datalist-enlaces-compra" placeholder="https://..." autocomplete="off" />
+</div>
+</div>
+</details>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-otro-ticket')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar y agregar al ticket</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: CORRECCIÓN DE TICKET -->
+<div id="visor-imagen" class="visor-imagen oculto" role="dialog" aria-modal="true" onclick="cerrarVisorImagen(event)">
+<button type="button" class="btn-secundario btn-sm visor-cerrar" onclick="cerrarVisorImagen()">✖ Cerrar</button>
+<img id="visor-imagen-img" alt="Imagen de referencia en grande" />
+<p id="visor-imagen-nombre" class="texto-suave"></p>
+</div>
+
+<div id="modal-correccion" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:520px;">
+<div class="modal-cabecera">
+<h3>Registrar Corrección de Ticket</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-correccion')">✖</button>
+</div>
+<form id="form-correccion">
+<input type="hidden" id="corr-ticket-id" />
+<div class="campo-form">
+<label for="corr-motivo">Motivo de la corrección *</label>
+<textarea id="corr-motivo" rows="3" required placeholder="Describe el cambio solicitado por el cliente o ajuste necesario..."></textarea>
+</div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-correccion')">Cancelar</button>
+<button type="submit" class="btn-amarillo">Guardar Corrección</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: COMPROBANTE DE TICKET -->
+<div id="modal-comprobante" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:680px;">
+<div class="modal-cabecera">
+<h3>Comprobante de Pedido</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-comprobante')">✖</button>
+</div>
+<div id="contenido-comprobante"></div>
+<div class="modal-pie">
+<button type="button" id="btn-copiar-comprobante" class="btn-secundario">📋 Copiar texto</button>
+<button type="button" id="btn-imprimir-comprobante" class="btn-primario">🖨️ Imprimir</button>
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-comprobante')">Cerrar</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL: INVENTARIO (PRODUCTO / PIEZA HECHA) -->
+<div id="modal-producto" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:640px;">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-producto">Producto / Pieza de Inventario</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-producto')">✖</button>
+</div>
+<form id="form-producto">
+<input type="hidden" id="prod-id" />
+<div class="fila-form">
+<div>
+<label for="prod-codigo">Código</label>
+<input type="text" id="prod-codigo" autocomplete="off" />
+</div>
+<div>
+<label for="prod-nombre">Nombre de pieza / producto *</label>
+<input type="text" id="prod-nombre" required autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="prod-costo">Costo unitario ($)</label>
+<input type="number" step="0.01" min="0" id="prod-costo" value="0" />
+</div>
+<div>
+<label for="prod-precio">Precio de venta ($)</label>
+<input type="number" step="0.01" min="0" id="prod-precio" value="0" />
+</div>
+<div>
+<label for="prod-stock">Stock actual</label>
+<input type="number" step="1" min="0" id="prod-stock" value="0" />
+</div>
+<div>
+<label for="prod-stock-min">Stock mínimo</label>
+<input type="number" step="1" min="0" id="prod-stock-min" value="0" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="prod-unidad">Se vende por</label>
+<select id="prod-unidad"></select>
+</div>
+<div>
+<label style="display:flex; align-items:center; gap:6px; margin-top:22px;">
+<input type="checkbox" id="prod-precio-estimado" style="width:auto;" />
+El costo es estimado (falta el real)
+</label>
+</div>
+</div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-producto')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar Producto</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: MATERIAL (CM² / PLACAS) -->
+<div id="modal-material" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:680px;">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-material">Material / Placa (cm²)</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-material')">✖</button>
+</div>
+<form id="form-material">
+<input type="hidden" id="mat-id" />
+<div class="fila-form">
+<div>
+<label for="mat-codigo">Código</label>
+<input type="text" id="mat-codigo" autocomplete="off" />
+</div>
+<div>
+<label for="mat-nombre">Nombre del material *</label>
+<input type="text" id="mat-nombre" required autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="mat-unidad">Se mide en *</label>
+<select id="mat-unidad"></select>
+</div>
+<div id="mat-bloque-contenido" class="oculto">
+<label for="mat-contenido" id="mat-etiqueta-contenido">Cuánto trae una presentación</label>
+<input type="number" step="0.001" min="0" id="mat-contenido" value="1" />
+</div>
+<div>
+<label for="mat-proveedor">Proveedor</label>
+<input type="text" id="mat-proveedor" list="datalist-prov" autocomplete="off" placeholder="Se puede completar al comprar" />
+</div>
+<div>
+<label style="display:flex; align-items:center; gap:6px; margin-top:22px;">
+<input type="checkbox" id="mat-precio-estimado" style="width:auto;" />
+Precio estimado (falta el real)
+</label>
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="mat-ancho">Ancho (cm)</label>
+<input type="number" step="0.01" min="0" id="mat-ancho" value="0" />
+</div>
+<div>
+<label for="mat-alto">Alto (cm)</label>
+<input type="number" step="0.01" min="0" id="mat-alto" value="0" />
+</div>
+<div>
+<label>Área total (cm²)</label>
+<input type="text" id="mat-area-total" readonly value="0 cm²" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="mat-costo-placa">Costo placa / base ($)</label>
+<input type="number" step="0.01" min="0" id="mat-costo-placa" value="0" />
+</div>
+<div>
+<label>Costo estimado por cm² (×2)</label>
+<input type="text" id="mat-costo-cm2" readonly value="$0.0000" />
+</div>
+<div>
+<label for="mat-stock">Stock actual (placas / unidades)</label>
+<input type="number" step="0.01" min="0" id="mat-stock" value="0" />
+</div>
+<div>
+<label for="mat-stock-min">Stock mínimo</label>
+<input type="number" step="0.01" min="0" id="mat-stock-min" value="0" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="mat-lugar">Lugar</label>
+<input type="text" id="mat-lugar" list="datalist-lugares" autocomplete="off" />
+</div>
+<div>
+<label for="mat-link">Enlace</label>
+<input type="url" id="mat-link" list="datalist-enlaces-compra" placeholder="https://..." autocomplete="off" />
+</div>
+</div>
+<details class="parametros-acomodo">
+<summary>Parámetros de acomodo de este material (vacío = valor general)</summary>
+<div class="fila-form">
+<div>
+<label for="mat-color">Color en TraceDraw</label>
+<input type="color" id="mat-color" value="#d9b38c" title="Relleno con el que el panel de TraceDraw dibuja la placa de este material" />
+</div>
+<div>
+<label for="mat-margen">Margen de borde (mm)</label>
+<input type="number" step="0.1" min="0" id="mat-margen" placeholder="General" />
+</div>
+<div>
+<label for="mat-separacion">Separación entre piezas (mm)</label>
+<input type="number" step="0.1" min="0" id="mat-separacion" placeholder="General" />
+</div>
+<div>
+<label for="mat-rotaciones">Rotación de piezas</label>
+<select id="mat-rotaciones">
+<option value="">General</option>
+<option value="libre">Libre</option>
+<option value="90">Cada 90°</option>
+<option value="180">Cada 180°</option>
+<option value="0,180">Solo 0° y 180° (veta)</option>
+<option value="0">Sin girar</option>
+</select>
+</div>
+<div>
+<label for="mat-segundos">Tiempo de acomodo (s)</label>
+<input type="number" step="1" min="2" max="600" id="mat-segundos" placeholder="General" />
+</div>
+</div>
+</details>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-material')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar Material</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: PROVEEDOR -->
+<div id="modal-proveedor" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:680px;">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-proveedor">Registrar Costo de Proveedor</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-proveedor')">✖</button>
+</div>
+<form id="form-proveedor">
+<input type="hidden" id="prov-id" />
+<div class="fila-form">
+<div>
+<label for="prov-nombre">Proveedor (opcional)</label>
+<input type="text" id="prov-nombre" list="datalist-prov" autocomplete="off" />
+</div>
+<div>
+<label for="prov-articulo">Artículo / Material *</label>
+<input type="text" id="prov-articulo" required autocomplete="off" />
+</div>
+<div>
+<label for="prov-telefono">Número de teléfono</label>
+<input type="text" id="prov-telefono" autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="prov-unidad">Se mide en *</label>
+<select id="prov-unidad"></select>
+</div>
+<div class="prov-bloque-area">
+<label for="prov-ancho">Ancho de la placa (cm)</label>
+<input type="number" step="0.01" min="0" id="prov-ancho" value="0" />
+</div>
+<div class="prov-bloque-area">
+<label for="prov-alto">Alto de la placa (cm)</label>
+<input type="number" step="0.01" min="0" id="prov-alto" value="0" />
+</div>
+<div id="prov-bloque-contenido" class="oculto">
+<label for="prov-contenido" id="prov-etiqueta-contenido">Cuánto trae una presentación</label>
+<input type="number" step="0.001" min="0" id="prov-contenido" value="1" />
+</div>
+<div>
+<label for="prov-cantidad" id="prov-etiqueta-cantidad">Placas por paquete *</label>
+<input type="number" step="0.01" min="0.01" id="prov-cantidad" value="1" required />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="prov-precio-unitario" id="prov-etiqueta-precio">Precio por placa ($) *</label>
+<input type="number" step="0.01" min="0" id="prov-precio-unitario" value="0" required />
+</div>
+<div>
+<label for="prov-lugar">Lugar</label>
+<input type="text" id="prov-lugar" list="datalist-lugares" autocomplete="off" />
+</div>
+<div>
+<label for="prov-link">Enlace de compra</label>
+<input type="url" id="prov-link" list="datalist-enlaces-compra" placeholder="https://..." autocomplete="off" />
+</div>
+</div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-proveedor')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar Proveedor</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: COMPRA / FALTANTE -->
+<div id="modal-compra" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:680px;">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-compra">Agregar / Completar Compra</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-compra')">✖</button>
+</div>
+<form id="form-compra">
+<input type="hidden" id="comp-id" />
+<div class="fila-form">
+<div>
+<label for="comp-articulo">Artículo o material *</label>
+<input type="text" id="comp-articulo" list="datalist-comp" required autocomplete="off" />
+</div>
+<div>
+<label for="comp-cantidad">Cantidad (presentaciones) *</label>
+<input type="number" step="0.001" min="0.001" id="comp-cantidad" value="1" required />
+</div>
+<div>
+<label for="comp-unidad">Se mide en</label>
+<select id="comp-unidad"></select>
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="comp-precio-unitario">Precio por presentación ($)</label>
+<input type="number" step="0.01" min="0" id="comp-precio-unitario" value="0" />
+</div>
+<div>
+<label for="comp-costo">Precio total ($)</label>
+<input type="number" step="0.01" min="0" id="comp-costo" value="0" />
+</div>
+<div>
+<label style="display:flex; align-items:center; gap:6px; margin-top:22px;">
+<input type="checkbox" id="comp-precio-estimado" style="width:auto;" />
+Precio estimado (aún no es el real)
+</label>
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="comp-proveedor">Proveedor</label>
+<input type="text" id="comp-proveedor" list="datalist-prov" autocomplete="off" />
+</div>
+<div>
+<label for="comp-telefono">Teléfono</label>
+<input type="text" id="comp-telefono" autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="comp-lugar">Lugar</label>
+<input type="text" id="comp-lugar" list="datalist-lugares" autocomplete="off" />
+</div>
+<div>
+<label for="comp-link">Link</label>
+<input type="url" id="comp-link" list="datalist-enlaces-compra" placeholder="https://..." autocomplete="off" />
+</div>
+</div>
+<p class="texto-suave" id="comp-nota-datos">Para pasarla a <strong>Comprado</strong> hacen falta el proveedor, dónde se compra (lugar o link) y el precio real (no estimado). Si el artículo no existe, se agrega a Proveedores y, al comprarse, a Materiales. Al guardarlos se actualizan el material, la lista de proveedores y el costo de los tickets.</p>
+<div id="sugerencia-compra-box" class="sugerencia-box oculto"></div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-compra')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar Compra</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL: GASTO (NEGOCIO / PERSONAL) -->
+<div id="modal-gasto" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:640px;">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-gasto">Registrar Gasto</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-gasto')">✖</button>
+</div>
+<form id="form-gasto">
+<input type="hidden" id="gasto-tipo" value="negocio" />
+<div class="fila-form">
+<div>
+<label for="gasto-concepto">Concepto *</label>
+<input type="text" id="gasto-concepto" required autocomplete="off" />
+</div>
+<div>
+<label for="gasto-categoria">Categoría</label>
+<input type="text" id="gasto-categoria" placeholder="Ej. luz, insumos, comida, transporte..." autocomplete="off" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="gasto-monto">Monto ($) *</label>
+<input type="number" step="0.01" min="0.01" id="gasto-monto" required />
+</div>
+<div>
+<label for="gasto-fecha">Fecha</label>
+<input type="date" id="gasto-fecha" />
+</div>
+</div>
+<div class="fila-form">
+<div>
+<label for="gasto-lugar">Lugar</label>
+<input type="text" id="gasto-lugar" list="datalist-lugares" autocomplete="off" />
+</div>
+<div>
+<label for="gasto-link">Enlace / Comprobante</label>
+<input type="url" id="gasto-link" list="datalist-enlaces-compra" placeholder="https://..." autocomplete="off" />
+</div>
+</div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="cerrarModal('modal-gasto')">Cancelar</button>
+<button type="submit" class="btn-primario">Guardar Gasto</button>
+</div>
+</form>
+</div>
+</div>

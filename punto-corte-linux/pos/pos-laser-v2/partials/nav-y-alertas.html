@@ -1,0 +1,105 @@
+<section id="vista-principal" class="oculto">
+<header class="topbar">
+<div class="topbar-izquierda">
+<strong>POS Láser v2</strong>
+<span id="info-usuario" class="texto-suave"></span>
+<span id="badge-conexion" class="badge verde">En línea</span>
+<span id="estado-cola-offline" class="badge verde">Sync al día</span>
+</div>
+
+<div class="topbar-derecha">
+<button type="button" id="btn-cola-offline" class="btn-secundario btn-sm">
+📦 Cola offline (<span id="badge-offline">0</span>)
+</button>
+<button type="button" id="btn-bandeja" class="btn-secundario btn-sm" title="Archivos que mandó TraceDraw">
+📥 Bandeja <span id="badge-bandeja" class="badge amarillo oculto">0</span>
+</button>
+<button type="button" id="btn-notificaciones" class="btn-secundario btn-sm">
+🔔 Alertas <span id="badge-notif" class="badge rojo oculto">0</span>
+</button>
+<button type="button" id="btn-cerrar-sesion" class="btn-rojo btn-sm">
+Salir
+</button>
+</div>
+</header>
+
+<!-- Panel desplegable de cola offline -->
+<aside id="panel-cola-offline" class="panel-flotante oculto">
+<div class="panel-flotante-cabecera">
+<h3>Cola de sincronización offline</h3>
+<div style="display:flex; gap:8px;">
+<button type="button" id="btn-sincronizar-offline" class="btn-verde btn-sm">
+🔄 Sincronizar ahora
+</button>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('panel-cola-offline')">
+✖
+</button>
+</div>
+</div>
+<ul id="lista-cola-offline" class="lista-simple">
+<li>Sin registros pendientes por subir.</li>
+</ul>
+</aside>
+
+<!-- Panel desplegable de notificaciones -->
+<aside id="panel-notificaciones" class="panel-flotante oculto">
+<div class="panel-flotante-cabecera">
+<h3>Notificaciones y alertas</h3>
+<div style="display:flex; gap:8px;">
+<button type="button" id="btn-marcar-todas-leidas" class="btn-secundario btn-sm">
+Marcar todas leídas
+</button>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('panel-notificaciones')">
+✖
+</button>
+</div>
+</div>
+<ul id="lista-notificaciones" class="lista-simple">
+<li>No hay notificaciones nuevas.</li>
+</ul>
+</aside>
+
+<!-- Navegación principal -->
+<div class="barra-filtros" style="margin:12px 16px 0;">
+<div>
+<label for="select-apartado-rapido">Apartado activo</label>
+<select id="select-apartado-rapido">
+<option value="tab-tickets">Tickets / Pedidos</option>
+<option value="tab-inventario">Inventario (Piezas hechas)</option>
+<option value="tab-materiales">Materiales (cm² / Placas)</option>
+<option value="tab-proveedores">Proveedores (Costos)</option>
+<option value="tab-compras">Compras / Faltantes</option>
+<option value="tab-balance">Balance y Gastos</option>
+<option value="tab-configuracion">Configuración (colores, tarifas)</option>
+<option value="tab-usuarios">Usuarios y roles</option>
+<option value="tab-bitacora">Bitácora y conflictos</option>
+<option value="tab-respaldos">Respaldos</option>
+</select>
+</div>
+<div id="contenedor-filtro-estado-ticket">
+<label for="select-estado-ticket">Filtro rápido estado ticket</label>
+<select id="select-estado-ticket">
+<option value="todos">Todos los estados</option>
+<option value="pendiente">Pendiente</option>
+<option value="cotizacion">Cotización</option>
+<option value="por_disenar">Por diseñar</option>
+<option value="por_cortar">Por cortar</option>
+<option value="correccion">Corrección</option>
+<option value="listo">Listo</option>
+<option value="entregado">Entregado</option>
+<option value="pendiente_pago">Pendiente de pago</option>
+</select>
+</div>
+</div>
+
+
+
+<!-- Slots de pestañas -->
+<div id="slot-tab-tickets"></div>
+<div id="slot-tab-catalogo"></div>
+<div id="slot-tab-compras-balance"></div>
+
+<div id="overlay-sin-conexion" class="overlay-conexion oculto">
+⚠️ Sin conexión al servidor — trabajando en modo local
+</div>
+</section>

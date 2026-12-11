@@ -1,0 +1,16 @@
+[package]
+name = "punto-corte"
+version = "2.0.0"
+edition = "2021"
+description = "POS de corte láser: ventana de escritorio que enciende la base de datos y el servidor"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

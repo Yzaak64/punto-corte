@@ -1,0 +1,63 @@
+<section id="tab-tickets" class="contenido-tab">
+<div class="seccion-cabecera">
+<h2>Tickets y Pedidos de Corte</h2>
+<button type="button" id="btn-nuevo-ticket" class="btn-primario">
+➕ Nuevo Ticket
+</button>
+</div>
+
+<div class="barra-filtros">
+<div>
+<label for="filtro-tk-cliente">Folio, cliente o teléfono</label>
+<input
+type="text"
+id="filtro-tk-cliente"
+list="datalist-tk-clientes"
+placeholder="Buscar folio, cliente o teléfono..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-tk-descripcion">Descripción / Trabajo</label>
+<input
+type="text"
+id="filtro-tk-descripcion"
+list="datalist-tk-descripciones"
+placeholder="Buscar trabajo o pieza..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-tk-lugar">Lugar</label>
+<input
+type="text"
+id="filtro-tk-lugar"
+list="datalist-lugares"
+placeholder="Filtrar por lugar..."
+autocomplete="off"
+/>
+</div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Folio</th>
+<th>Cliente</th>
+<th>Descripción</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Fecha Tentativa</th>
+<th>Fecha Evento / Final</th>
+<th>Estado Prod.</th>
+<th>Estado Pago</th>
+<th id="th-tk-montos">Total / Saldo</th>
+<th>Responsables</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-tickets"></tbody>
+</table>
+</div>
+</section>

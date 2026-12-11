@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>POS Láser v2 — Venta y Corte</title>
+<link rel="stylesheet" href="css/variables.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/layout.css" />
+<link rel="stylesheet" href="css/modales.css" />
+</head>
+<body>
+<!-- Contenedores de vistas y parciales -->
+<div id="slot-login"></div>
+<div id="slot-app"></div>
+<div id="slot-modales"></div>
+
+<!-- Datalists globales de autocompletado -->
+<datalist id="datalist-lugares"></datalist>
+<datalist id="datalist-enlaces-compra"></datalist>
+<datalist id="datalist-tk-clientes"></datalist>
+<datalist id="datalist-tk-descripciones"></datalist>
+<datalist id="datalist-inv"></datalist>
+<datalist id="datalist-mat"></datalist>
+<datalist id="datalist-prov"></datalist>
+<datalist id="datalist-comp"></datalist>
+<datalist id="datalist-bal"></datalist>
+
+<!-- Módulos JS en orden de dependencia -->
+<script src="js/config.js"></script>
+<script src="js/sesion-offline.js"></script>
+<script src="js/state.js"></script>
+<script src="js/escape-modales.js"></script>
+<script src="js/offline.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/imagenes-ticket.js"></script>
+<script src="js/tickets.js"></script>
+<script src="js/catalogo.js"></script>
+<script src="js/compras-balance.js"></script>
+<script src="js/produccion.js"></script>
+<script src="js/ticket-impreso.js"></script>
+<script src="js/sistema.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

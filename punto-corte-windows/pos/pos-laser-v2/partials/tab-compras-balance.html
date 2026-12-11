@@ -1,0 +1,217 @@
+<!-- COMPRAS Y FALTANTES -->
+<section id="tab-compras" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Lista de Compras y Faltantes</h2>
+<button type="button" id="btn-nueva-compra" class="btn-primario">
+➕ Agregar a Compras
+</button>
+</div>
+
+<div class="barra-filtros">
+<div>
+<label for="filtro-comp-busqueda">Buscar artículo, proveedor o link</label>
+<input
+type="text"
+id="filtro-comp-busqueda"
+list="datalist-comp"
+placeholder="Buscar en compras..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-comp-lugar">Filtrar por lugar</label>
+<input
+type="text"
+id="filtro-comp-lugar"
+list="datalist-lugares"
+placeholder="Filtrar por lugar..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-comp-prioridad">Prioridad / Tipo</label>
+<select id="filtro-comp-prioridad">
+<option value="todos" selected>Todos (priorizando 🚨 Para pedidos)</option>
+<option value="urgente_pedido">🚨 Para pedidos (Urgente)</option>
+<option value="falta_stock">📦 Falta en stock (Bajo mínimo)</option>
+</select>
+</div>
+<div>
+<label for="filtro-comp-estado">Estado</label>
+<select id="filtro-comp-estado">
+<option value="todos">Todos</option>
+<option value="pendiente">Pendiente</option>
+<option value="comprado">Comprado</option>
+</select>
+</div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Prioridad</th>
+<th>Artículo / Material</th>
+<th>Medidas</th>
+<th>Cantidad</th>
+<th>Unidad</th>
+<th>Costo Total</th>
+<th>Proveedor</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-compras"></tbody>
+</table>
+</div>
+</section>
+
+<!-- BALANCE Y GASTOS -->
+<section id="tab-balance" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Balance General y Registro de Gastos</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btn-nuevo-gasto-negocio" class="btn-primario">
+💼 Gasto Negocio
+</button>
+<button type="button" id="btn-nuevo-gasto-personal" class="btn-amarillo">
+👤 Gasto Personal
+</button>
+</div>
+</div>
+
+<div class="tabs-internas" role="tablist" aria-label="Subsecciones de balance y gastos">
+<button type="button" class="tab-interna activo" data-subtab="subtab-balance-general">
+📊 Balance General
+</button>
+<button type="button" class="tab-interna" data-subtab="subtab-gastos-negocio">
+💼 Gastos Negocio
+</button>
+<button type="button" class="tab-interna" data-subtab="subtab-gastos-personales">
+👤 Gastos Personales
+</button>
+</div>
+
+<!-- Subpestaña 1: Balance General -->
+<div id="subtab-balance-general" class="seccion-interna">
+<div class="barra-filtros">
+<div>
+<label for="bal-periodo">Periodo</label>
+<select id="bal-periodo">
+<option value="mes">Este mes</option>
+<option value="mes_pasado">Mes pasado</option>
+<option value="anio">Este año</option>
+<option value="todo">Todo</option>
+<option value="rango">Elegir fechas…</option>
+</select>
+</div>
+<div class="bal-rango oculto"><label for="bal-desde">Desde</label><input type="date" id="bal-desde" /></div>
+<div class="bal-rango oculto"><label for="bal-hasta">Hasta</label><input type="date" id="bal-hasta" /></div>
+</div>
+
+<h3 class="bal-titulo">Ventas y cobros</h3>
+<div class="resumen-grid">
+<div class="tarjeta-resumen"><small>Vendido (tickets)</small><strong id="bal-ventas">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Cobrado (pagos recibidos)</small><strong id="bal-ingresos">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Falta por cobrar</small><strong id="bal-por-cobrar">$0.00</strong></div>
+</div>
+
+<h3 class="bal-titulo">Costo vs. ganancia de los trabajos</h3>
+<div class="resumen-grid">
+<div class="tarjeta-resumen"><small>Costo de material</small><strong id="bal-material">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Mano de obra</small><strong id="bal-mano-obra">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Ganancia de los tickets</small><strong id="bal-ganancia">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Costo extra por precios estimados</small><strong id="bal-extra">$0.00</strong></div>
+</div>
+
+<h3 class="bal-titulo">Dinero que salió y resultado</h3>
+<div class="resumen-grid">
+<div class="tarjeta-resumen"><small>Compras pagadas</small><strong id="bal-compras-pagadas">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Compras por pagar</small><strong id="bal-compras-pendientes">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Gastos negocio</small><strong id="bal-gastos-negocio">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Gastos personales</small><strong id="bal-gastos-personales">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Material dado de baja<br><span class="texto-suave">placas/retazos rotos o usados fuera</span></small><strong id="bal-material-eliminado">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Utilidad del negocio<br><span class="texto-suave">ganancia − gastos negocio − material dado de baja</span></small><strong id="bal-utilidad-neta">$0.00</strong></div>
+<div class="tarjeta-resumen"><small>Flujo de caja<br><span class="texto-suave">cobrado − compras − gastos negocio</span></small><strong id="bal-flujo">$0.00</strong></div>
+</div>
+
+<h3 class="bal-titulo">Por ticket</h3>
+<div class="barra-filtros">
+<div>
+<label for="filtro-bal-busqueda">Buscar folio o cliente</label>
+<input type="text" id="filtro-bal-busqueda" placeholder="Buscar…" autocomplete="off" />
+</div>
+<div>
+<label for="filtro-bal-tipo">Mostrar</label>
+<select id="filtro-bal-tipo">
+<option value="todos">Todos</option>
+<option value="por_cobrar">Con saldo por cobrar</option>
+<option value="pagados">Pagados</option>
+<option value="perdida">Con pérdida o costo extra</option>
+</select>
+</div>
+</div>
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Fecha</th><th>Folio</th><th>Cliente</th><th>Total cobrado</th><th>Pagado</th><th>Resta</th>
+<th>Material</th><th>Mano de obra</th><th>Ganancia</th><th>Costo extra</th>
+</tr>
+</thead>
+<tbody id="lista-balance"></tbody>
+</table>
+</div>
+
+<h3 class="bal-titulo">Compras del periodo</h3>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Fecha</th><th>Artículo</th><th>Proveedor</th><th>Estado</th><th>Costo</th></tr></thead>
+<tbody id="lista-balance-compras"></tbody>
+</table>
+</div>
+</div>
+
+<div id="subtab-gastos-negocio" class="seccion-interna oculto">
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Concepto</th>
+<th>Categoría</th>
+<th>Monto</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-gastos-negocio"></tbody>
+</table>
+</div>
+</div>
+
+<!-- Subpestaña 3: Gastos Personales -->
+<div id="subtab-gastos-personales" class="seccion-interna oculto">
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Concepto</th>
+<th>Categoría</th>
+<th>Monto</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-gastos-personales"></tbody>
+</table>
+</div>
+</div>
+</section>

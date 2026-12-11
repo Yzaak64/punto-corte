@@ -1,0 +1,164 @@
+<!-- INVENTARIO (Piezas / productos terminados) -->
+<section id="tab-inventario" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Inventario de Piezas y Productos</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btn-toggle-edit-inventario" class="btn-secundario">
+✏️ Activar Modo Edición
+</button>
+<button type="button" id="btn-nuevo-producto" class="btn-primario oculto">
+➕ Nuevo Producto
+</button>
+</div>
+</div>
+
+<div class="barra-filtros">
+<div>
+<label for="filtro-inv-busqueda">Buscar código o nombre</label>
+<input
+type="text"
+id="filtro-inv-busqueda"
+list="datalist-inv"
+placeholder="Ej. llavero, acrílico, código..."
+autocomplete="off"
+/>
+</div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nombre / Pieza Hecha</th>
+<th>Costo Unit.</th>
+<th>Precio Venta</th>
+<th>Se vende por</th>
+<th>Stock Actual</th>
+<th>Stock Mínimo</th>
+<th class="col-acciones oculto">Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-inventario"></tbody>
+</table>
+</div>
+</section>
+
+<!-- MATERIALES (Placas / insumos / medidas cm² y pedacería) -->
+<section id="tab-materiales" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Catálogo de Materiales (placas, pinturas e insumos)</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btn-toggle-edit-materiales" class="btn-secundario">
+✏️ Activar Modo Edición
+</button>
+<button type="button" id="btn-nuevo-material" class="btn-primario oculto">
+➕ Nuevo Material
+</button>
+</div>
+</div>
+
+<div class="barra-filtros">
+<div>
+<label for="filtro-mat-busqueda">Buscar código, material, proveedor o medida</label>
+<input
+type="text"
+id="filtro-mat-busqueda"
+list="datalist-mat"
+placeholder="Ej. MDF 3mm, acrílico, 60*40..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-mat-lugar">Filtrar por lugar</label>
+<input
+type="text"
+id="filtro-mat-lugar"
+list="datalist-lugares"
+placeholder="Filtrar por lugar..."
+autocomplete="off"
+/>
+</div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Material</th>
+<th>Proveedor</th>
+<th>Se mide en</th>
+<th>Presentación</th>
+<th>Costo presentación</th>
+<th>Costo por unidad</th>
+<th>Stock Actual</th>
+<th>Stock Mínimo</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-materiales"></tbody>
+</table>
+</div>
+</section>
+
+<!-- PROVEEDORES (Comparativa de precios y proveedores) -->
+<section id="tab-proveedores" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Catálogo de Proveedores y Costos</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btn-toggle-edit-proveedores" class="btn-secundario">
+✏️ Activar Modo Edición
+</button>
+<button type="button" id="btn-nuevo-proveedor-item" class="btn-primario">
+➕ Registrar Costo de Proveedor
+</button>
+</div>
+</div>
+
+<div class="barra-filtros">
+<div>
+<label for="filtro-prov-busqueda">Buscar proveedor, artículo o medida</label>
+<input
+type="text"
+id="filtro-prov-busqueda"
+list="datalist-prov"
+placeholder="Ej. proveedor, acrílico, 122*244..."
+autocomplete="off"
+/>
+</div>
+<div>
+<label for="filtro-prov-lugar">Filtrar por lugar</label>
+<input
+type="text"
+id="filtro-prov-lugar"
+list="datalist-lugares"
+placeholder="Filtrar por lugar..."
+autocomplete="off"
+/>
+</div>
+</div>
+
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>Proveedor</th>
+<th>Artículo / Material</th>
+<th>Teléfono</th>
+<th>Se mide en</th>
+<th>Presentación</th>
+<th>Por paquete</th>
+<th>Precio Unit.</th>
+<th>Precio Total</th>
+<th>Lugar</th>
+<th>Link</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista-proveedores"></tbody>
+</table>
+</div>
+</section>

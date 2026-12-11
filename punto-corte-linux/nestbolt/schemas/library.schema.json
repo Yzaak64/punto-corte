@@ -1,0 +1,1228 @@
+{
+  "$defs": {
+    "ArtworkElement": {
+      "additionalProperties": false,
+      "description": "One sanitised source element. Geometry is written as a `<path>` in the\nelement's own user units; text keeps its characters and `<tspan>` layout;\nimages keep only embedded `data:image/...` content. Every presentation\nproperty the element inherited is resolved onto it. Scripts, event\nhandlers, links, external references, `foreignObject` and `url(...)`\npaint are never kept.",
+      "properties": {
+        "svg": {
+          "type": "string"
+        },
+        "transform": {
+          "description": "SVG `matrix(a b c d e f)` from the element's user units to the part\nframe in mm, Y up.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        }
+      },
+      "required": [
+        "svg",
+        "transform"
+      ],
+      "type": "object"
+    },
+    "Channel": {
+      "properties": {
+        "entities": {
+          "description": "Expanded entity instances, including ignored entities; INSERT counts too.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "geometry_entities": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "selected_entities": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "entities",
+        "geometry_entities",
+        "selected_entities"
+      ],
+      "type": "object"
+    },
+    "Cleanup": {
+      "properties": {
+        "closed_path_overlaps_preserved": {
+          "description": "Overlapping segment pairs retained because merging/removing a retraced\nedge inside a closed path would disconnect its neighbouring curves.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "duplicate_segments_removed": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "overlapping_segments_merged": {
+          "description": "Each redundant line merged into the union counts once.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "zero_length_segments_removed": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "duplicate_segments_removed",
+        "zero_length_segments_removed",
+        "overlapping_segments_merged"
+      ],
+      "type": "object"
+    },
+    "Contour": {
+      "description": "A closed boundary: a start point and segments that end where it began.",
+      "properties": {
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "type": "array"
+        },
+        "start": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "segments"
+      ],
+      "type": "object"
+    },
+    "FileImportReport": {
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/ImportReport"
+        }
+      },
+      "required": [
+        "file",
+        "report"
+      ],
+      "type": "object"
+    },
+    "Gap": {
+      "properties": {
+        "from_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "size_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "to_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "from_mm",
+        "to_mm",
+        "size_mm"
+      ],
+      "type": "object"
+    },
+    "ImportEntry": {
+      "description": "Structured counterpart to one entry in the ordered warning list.",
+      "oneOf": [
+        {
+          "properties": {
+            "count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "skipped",
+              "type": "string"
+            },
+            "reason": {
+              "$ref": "#/$defs/SkipReason"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "reason",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "color": {
+              "type": "string"
+            },
+            "count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "not_selected",
+              "type": "string"
+            },
+            "layer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "layer",
+            "color",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "block": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "unknown_block",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "block"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "href": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "unresolved_use",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "href"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "fit_point_spline",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A rational SPLINE with spans that have no exact arc or Bézier (hyperbolic,\nrational cubic or nearly parabolic), imported as cubic Béziers within\n`within_mm` of the curve.",
+          "properties": {
+            "kind": {
+              "const": "rational_spline_approximated",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            },
+            "within_mm": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "within_mm"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "polyline_width",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "closed_under_mm": {
+              "format": "double",
+              "type": "number"
+            },
+            "kind": {
+              "const": "outline_touches",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "closed_under_mm"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "outline_crosses",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "degenerate_contour",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/$defs/ImportSource"
+            }
+          },
+          "required": [
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "overlaps_kept",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/ImportSource"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "sources"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "cleanup",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "gap": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "gap_closed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "gap"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "contour": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "open_contour",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "contour"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "duplicate_handle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "handle",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "count": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "undefined_layer",
+              "type": "string"
+            },
+            "layer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "layer",
+            "count"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "units_missing",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "possible_inches",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "svg_slice_not_clipped",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Open SVG paths of the selected colours lying on a part: kept as\nartwork that moves with the part, not as cut outlines or holes.",
+          "properties": {
+            "kind": {
+              "const": "open_artwork",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/ImportSource"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "sources"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "SVG elements kept with parts for SVG export, and elements that exports\nleave out: outside every part outline, or images linked to a file.",
+          "properties": {
+            "kept": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "artwork",
+              "type": "string"
+            },
+            "left_out": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "parts": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "kept",
+            "parts",
+            "left_out"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ImportReport": {
+      "properties": {
+        "cleanup": {
+          "$ref": "#/$defs/Cleanup",
+          "default": {
+            "duplicate_segments_removed": 0,
+            "overlapping_segments_merged": 0,
+            "zero_length_segments_removed": 0
+          }
+        },
+        "close_gaps_mm": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closed_gaps": {
+          "items": {
+            "$ref": "#/$defs/Gap"
+          },
+          "type": "array"
+        },
+        "colors": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Channel"
+          },
+          "type": "array"
+        },
+        "entries": {
+          "default": [],
+          "description": "One structured diagnostic for each import warning, in the same order.",
+          "items": {
+            "$ref": "#/$defs/ImportEntry"
+          },
+          "type": "array"
+        },
+        "layers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Channel"
+          },
+          "type": "array"
+        },
+        "open_contours": {
+          "items": {
+            "$ref": "#/$defs/OpenContour"
+          },
+          "type": "array"
+        },
+        "selection_mode": {
+          "default": "",
+          "type": "string"
+        },
+        "silent_join_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "silent_join_mm",
+        "closed_gaps",
+        "open_contours"
+      ],
+      "type": "object"
+    },
+    "ImportSource": {
+      "description": "Drawing entity associated with an import diagnostic. Layer names are resolved\nthrough block and group inheritance. SVG IDs are present when available.",
+      "properties": {
+        "entity": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "layer",
+        "entity"
+      ],
+      "type": "object"
+    },
+    "Layer": {
+      "properties": {
+        "cuts": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "boolean"
+        },
+        "index": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kerf_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "output": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "index",
+        "image",
+        "name",
+        "mode",
+        "output",
+        "hidden",
+        "cuts",
+        "kerf_mm"
+      ],
+      "type": "object"
+    },
+    "LibraryPart": {
+      "additionalProperties": false,
+      "properties": {
+        "area_mm2": {
+          "format": "double",
+          "type": "number"
+        },
+        "artwork": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartArtwork"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SVG imports: the colour of each cut contour and the source elements\nlying on the part (score lines, engraved fills, text, images), which SVG\nexports move with every placement. Absent for other sources and for\nparts with black outlines and nothing else."
+        },
+        "bounds_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "components": {
+          "description": "All collision components of a rigid unit. Empty for legacy single-part\nlibraries, whose geometry is the polygon field above.",
+          "items": {
+            "$ref": "#/$defs/Polygon"
+          },
+          "type": "array"
+        },
+        "holes": {
+          "items": {
+            "$ref": "#/$defs/Contour"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "outer": {
+          "$ref": "#/$defs/Contour"
+        },
+        "polygon": {
+          "$ref": "#/$defs/Polygon"
+        },
+        "source": {
+          "description": "Source file and element, layer or block.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "outer",
+        "holes",
+        "polygon",
+        "area_mm2",
+        "bounds_mm"
+      ],
+      "type": "object"
+    },
+    "LightBurnProject": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "fixed_top_level": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/Layer"
+          },
+          "type": "array"
+        },
+        "mirror_x": {
+          "type": "boolean"
+        },
+        "mirror_y": {
+          "type": "boolean"
+        },
+        "unit_ids": {
+          "description": "Unit index -> library part id. Requests choose quantities and rotations.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "xml": {
+          "description": "Complete original XML, including editable text and embedded image data.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "xml",
+        "unit_ids",
+        "layers",
+        "fixed_top_level",
+        "mirror_x",
+        "mirror_y"
+      ],
+      "type": "object"
+    },
+    "OpenContour": {
+      "properties": {
+        "end_gap_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "end_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "source": {
+          "type": "string"
+        },
+        "start_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "suggested_close_gaps_mm": {
+          "description": "None means the endpoints exceed the 1 mm automatic repair limit.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "start_mm",
+        "end_mm",
+        "end_gap_mm"
+      ],
+      "type": "object"
+    },
+    "PartArtwork": {
+      "additionalProperties": false,
+      "description": "SVG artwork kept with one imported part, in the part's frame (mm, Y up).\n\nA library can be edited by hand or come from someone else, so loading one\nchecks its artwork again: each element must be one `path`, `text` (with\n`tspan` children) or embedded raster `image` carrying only the attributes\nand values the SVG reader writes. Anything else refuses the library.",
+      "properties": {
+        "contour_colors": {
+          "description": "Colour of the outer contour, then of each hole in order, taken from the\nSVG element that drew it (its stroke, or the fill of a fill-only shape),\nas lowercase `#rrggbb`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "elements": {
+          "description": "Other source elements on the part, in document order: score lines and\nother open paths, engraved fills, text and embedded images.",
+          "items": {
+            "$ref": "#/$defs/ArtworkElement"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "contour_colors"
+      ],
+      "type": "object"
+    },
+    "Polygon": {
+      "additionalProperties": false,
+      "properties": {
+        "holes": {
+          "default": [],
+          "items": {
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "outer": {
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "outer"
+      ],
+      "type": "object"
+    },
+    "Segment": {
+      "description": "One boundary segment, always in millimetres or the job's declared units.",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "line",
+              "type": "string"
+            },
+            "to": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "to"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Elliptical arc in centre form: `center + R(rotation) (rx cos t, ry sin t)`\nfor `t` from `start` to `start + sweep` (radians; positive is\ncounter-clockwise in a Y-up frame).",
+          "properties": {
+            "center": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "kind": {
+              "const": "arc",
+              "type": "string"
+            },
+            "radii": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "rotation": {
+              "format": "double",
+              "type": "number"
+            },
+            "start": {
+              "format": "double",
+              "type": "number"
+            },
+            "sweep": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "center",
+            "radii",
+            "rotation",
+            "start",
+            "sweep"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "control": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "kind": {
+              "const": "quad",
+              "type": "string"
+            },
+            "to": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "control",
+            "to"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "controls": {
+              "items": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "kind": {
+              "const": "cubic",
+              "type": "string"
+            },
+            "to": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "controls",
+            "to"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SheetOutline": {
+      "additionalProperties": false,
+      "properties": {
+        "height_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "origin_mm": {
+          "description": "Lower-left corner in the drawing's mm, Y-up frame, before normalization.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "outline_mm": {
+          "items": {
+            "$ref": "#/$defs/Polygon"
+          },
+          "type": "array"
+        },
+        "source": {
+          "type": "string"
+        },
+        "tolerance_mm": {
+          "format": "double",
+          "type": "number"
+        },
+        "width_mm": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "width_mm",
+        "height_mm",
+        "origin_mm",
+        "outline_mm",
+        "tolerance_mm"
+      ],
+      "type": "object"
+    },
+    "SkipReason": {
+      "oneOf": [
+        {
+          "enum": [
+            "unsupported",
+            "rational_spline",
+            "invalid_spline",
+            "hidden",
+            "not_cut_geometry",
+            "paper_space",
+            "no_stroke_or_fill",
+            "ignored_layer"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "fill_only",
+          "description": "An SVG shape painted only by its fill in a drawing with stroked\noutlines: engraving artwork, not a cut outline.",
+          "type": "string"
+        }
+      ]
+    },
+    "UnitReport": {
+      "properties": {
+        "declared": {
+          "type": "boolean"
+        },
+        "largest_dimension_in_drawing_units": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mm_per_unit": {
+          "format": "double",
+          "type": "number"
+        },
+        "possible_inches": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "declared",
+        "mm_per_unit",
+        "possible_inches"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Imported parts in millimetres, with the tolerance of their polygons.",
+  "properties": {
+    "imports": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FileImportReport"
+      },
+      "type": "array"
+    },
+    "lightburn": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LightBurnProject"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Original editable project, used for preserving LightBurn exports."
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/LibraryPart"
+      },
+      "type": "array"
+    },
+    "sheet_outlines": {
+      "description": "Stock outlines are separate from cutting parts and never nested as parts\nmerely because they were discovered on a SHEET layer.",
+      "items": {
+        "$ref": "#/$defs/SheetOutline"
+      },
+      "type": "array"
+    },
+    "tolerance": {
+      "description": "Maximum distance between each exact curve and its polygon, in mm.",
+      "format": "double",
+      "type": "number"
+    },
+    "version": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "tolerance",
+    "parts",
+    "warnings"
+  ],
+  "title": "Library",
+  "type": "object"
+}

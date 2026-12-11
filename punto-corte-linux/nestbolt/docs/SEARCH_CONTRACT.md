@@ -1,0 +1,89 @@
+# Repeatable search contract
+
+The v1 MCP promise is that the same original job, engine version, seed and budget
+produce the same successful layout. A seed combined with a wall-clock cutoff
+does not satisfy that promise: scheduling changes how many search steps finish.
+
+## Two timings
+
+`nestbolt sheets` and the core search take `Timing::Wall` or `Timing::Work`.
+
+- **Wall** (benchmarks, the CLI default): real seconds. Every tool gets the same
+  60/300-second opportunity. Results depend on machine speed and scheduling and
+  are never reported as repeatable.
+- **Work** (MCP `nest`, CLI `--repeatable`): the search clock is charged with
+  deterministic work counts converted to reference seconds by fixed coefficients
+  (`crates/core/src/clock.rs`, version `nestbolt-work-v5`): sample evaluations,
+  evaluated vertices, collision-tracker items and vertices, re-registered items,
+  container builds, constructor collision checks (weighted by the square root of
+  the mean outline vertex count), validated vertices and bounding-rectangle
+  packing steps. The search is single-
+  threaded with seeded streams, so the same inputs replay the same steps.
+
+A work budget converts `WORK_SHARE` (0.5) of `time_budget_s` to work. The full
+`time_budget_s` stays a hard real-time limit. If it arrives first, the search
+stops at a cooperative checkpoint, returns its best checked layout and reports
+`repeatable: false`; the MCP reply suggests a larger budget. The CLI's
+`--time-limit` raises that real-time limit (never below the budget) without
+changing the work, so a slower machine can still finish it and get the same layout.
+
+The opt-in `quick_start` request field (CLI `--quick-start`, browser **Quick
+initial layout**) tries the existing conservative rectangle packer before the
+ordinary constructor. Its rectangle operations and original-geometry validation
+are charged to the same clock. A valid incumbent enters the usual sheet search;
+unsupported or unsuccessful rectangle attempts fall back to construction.
+The option is off by default. It changes the search schedule and can change
+material use, so retain it as part of the input when comparing or replaying runs.
+The published v1 benchmark defaults and work coefficients remain unchanged.
+
+`placement_anchor` runs after the search and leaves its schedule, budget and
+work counts unchanged. Its checks run after the budget: without lead-ins one
+more final report only when a move is undone, with lead-ins at most two more.
+
+## Calibration
+
+Version 5 moves the engine to jagua-rs 2.0.0 and refits the six coefficients
+that measure collision-engine work (sample evaluations, evaluated vertices,
+tracked items and vertices, re-registered items and container builds). The same
+queries take less real time on that engine, so a budget now covers more search.
+The fit used 58 development jobs with separator work in 20-second wall-clock
+runs on the reference machine. Predicted/real search time is 0.46 to 1.96 per
+job, with a median of 0.95; the version 4 coefficients gave 0.87 to 4.61 on
+this engine. A later run of the final build gave 0.38 to 2.21, with a median of
+1.03. Constructor checks, validation and rectangle packing keep their
+version 4 values. Layouts differ from version 4 for the same job, seed and
+budget.
+[Calibration runs](../benchmarks/results/jagua-2-port-20261127.md)
+
+Version 4 charges warm-start validations and accounts for constructor checks as
+they occur, at 0.5 microseconds per weighted check. The first construction can
+finish before the work quota stops later passes.
+
+Version 3 adds fitting angles for free-rotation parts that fit available stock
+only between grid angles. This can change a repeatable fill layout by placing
+a part that version 2 skipped. Version 3 uses the same work coefficients as
+version 2.
+
+The version 1 coefficients were fitted on 16 development jobs (20-second
+wall-clock runs on the reference AMD Ryzen 9 7950X3D, one core, jagua-rs 1.1.0).
+Predicted/real search time ranged from 0.72 to 1.23 per job. Detailed outlines with many interlocking contacts
+(public gears) cost more per evaluated vertex than the model assumes and can
+reach the real limit at short budgets. Changing a coefficient changes repeatable
+results, so it requires a new `WORK_VERSION`.
+
+## Scope and limits
+
+- Repeatability covers placements, scores and exports on the same build and
+  platform. Floating-point libraries may differ between operating systems and
+  WebAssembly, so cross-platform equality is not promised.
+- Wall-clock and work runs with the same seed are different searches.
+- Cancellation and the hard limit always return either a checked layout or an
+  explicit error; no unchecked layout escapes.
+
+## Evidence
+
+Repeated work-mode CLI runs gave identical layouts on fu, jakobs1 strip, sign 2,
+frame inserts, box batch 500 and Shapes0 (15–20 s budgets). Two public-gear runs
+were identical but flagged not repeatable because they reached the real limit.
+The MCP integration test nests twice with the same seed and requires identical
+layouts whenever both runs report `repeatable: true`.

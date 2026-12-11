@@ -1,0 +1,177 @@
+# Agent interface
+
+`nestbolt-mcp` is a native stdio MCP server (rmcp 3.5.1) with seven tools over the
+same core as the CLI. It needs no network, account or credentials.
+
+| Tool | What it does |
+| --- | --- |
+| `import_parts` | Reads SVG/DXF files or one LightBurn project, writes a part library (exact curves plus nesting polygons, mm) and returns part ids, areas, bounds, import warnings and separate stock-outline summaries |
+| `nest` | Nests library parts on fixed sheets with a repeatable budget (`time_budget_s` ≤ 300, optional `time_limit_s` ≤ 600, `seed`); writes `job.json`, `layout.json`, `report.json` and per-sheet SVG/DXF or preserving LBRN2 files; sends progress notifications |
+| `validate_layout` | Checks a layout file against a request with the independent validator; each violation has a `code`, a `message` and, for one about particular parts, `placements` (indexes into the layout's placements) |
+| `export_layout` | Writes per-sheet SVG/DXF or preserving LBRN2 files from a valid layout; arcs and splines stay curves |
+| `export_offcut` | Extracts reusable rectangular (guillotine) or exact (true-shape) leftover remnants from a valid layout and writes `SHEET`-layer SVG/DXF files ready to re-import as stock outlines in future jobs |
+| `quote_layout` | Computes exact curve cut lengths (deducting verified common-line savings), pierce counts, material utilization, trailing offcut area, estimated cut time and optional shop cost breakdown |
+| `estimate_sheets` | Net part area over usable sheet area: a necessary lower bound, never a layout; flags parts that fit no sheet |
+
+A `nest` request names library parts and the sheets, in millimetres:
+
+```json
+{
+  "parts": [{"id": "parts-1", "quantity": 4}, {"id": "parts-2", "quantity": 12, "rotations": {"kind": "free"}}],
+  "sheets": [{"width_mm": 600, "height_mm": 400, "margins_mm": {"left": 5, "right": 5, "bottom": 5, "top": 5}}],
+  "spacing_mm": 1.0,
+  "edge_spacing_mm": 1.0
+}
+```
+
+Rotations default to 0/90/180/270 degrees and mirroring to off. Parts may be
+placed inside the holes of larger parts. See `examples/nest-request.json`.
+The optional request field `"quick_start": true` tries a conservative rectangle
+arrangement before improving it. It is off by default, may use more material,
+and retains original-geometry validation and all placement constraints. Stocks
+or angles outside that shortcut fall back to the ordinary constructor.
+
+Set `"placement_anchor": "bottom-left"` or `"bottom-right"` to move each plain
+rectangular sheet's packing toward that corner after the search. The default
+is `"none"`. Margins, edge spacing and gaps are kept. Sheets with defects or
+outlines stay in place. The move cannot increase reported material or sheet
+count, or worsen a sheet's lead report. The reply and `report.json` list each
+sheet's translation in millimetres or the reason it stayed in place. Releases
+through v0.2.0 refuse the field.
+
+SVG exports from `nest` and `export_layout` keep each SVG part's outline and
+hole colours. Score lines, engraved fills, text and embedded images lying on a
+part move with every placement in one group per copy. Open SVG paths lying on a
+part import as this artwork rather than failing; other open paths still fail the
+import. DXF parts keep their contour colours too, and, with an explicit layer or
+colour selection, unselected entities lying on them in colours other than the
+cut colours. A request that allows mirroring a part with artwork elements
+(scores, engraves, text) is refused; contour colours alone do not prevent it.
+DXF exports keep one black CUT layer. A library passed to any tool has its
+artwork checked on load; an element the SVG reader would not write refuses the
+library with an error naming the part. See [SVG
+artwork](IMPORTING.md#svg-scores-engraves-and-text-move-with-their-part).
+
+The library, request and `report.json` formats are JSON Schemas in
+[schemas/](../schemas/README.md). `report.json` lists exported files relative to
+its own directory; the `nest` reply lists them relative to the workspace.
+
+## Rules
+
+- **Workspace.** Every path must lie inside the server's working directory, or
+  `NESTBOLT_WORKSPACE` when set. Paths with `..` or outside it are refused.
+- **No overwrites.** Libraries, layouts and exports are always new files; an
+  output directory must be new or empty.
+- **Small replies.** Geometry stays in files; the combined part/stock summary is
+  capped at 200 entries, with separate total counts and truncation flags.
+- **Repeatable.** `nest` measures its budget in deterministic work, so the same
+  library, request, budget and seed give the same layout on the same build. If
+  the real-time limit (`time_budget_s`) arrives first, the reply says
+  `"repeatable": false` and explains that a larger budget repeats. See the
+  [search contract](SEARCH_CONTRACT.md).
+- **Checked.** Every returned layout has passed the independent validator.
+  Errors say what to change (unknown part ids, missing sheets, paths).
+
+## Connecting
+
+Build the server, then register the absolute path of the executable:
+
+```sh
+cargo build --release -p nestbolt-mcp --locked
+```
+
+```powershell
+claude mcp add --transport stdio --scope local nestbolt -- C:/DEV/Nestbolt/target/release/nestbolt-mcp.exe
+codex mcp add nestbolt -- C:/DEV/Nestbolt/target/release/nestbolt-mcp.exe
+```
+
+On Linux/macOS the binary has no `.exe` suffix. For Claude Desktop or a project
+configuration, merge this object into the MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "nestbolt": {
+      "command": "C:/DEV/Nestbolt/target/release/nestbolt-mcp.exe",
+      "args": [],
+      "env": {"NESTBOLT_WORKSPACE": "C:/path/to/your/cutting/files"}
+    }
+  }
+}
+```
+
+For Codex:
+
+```toml
+[mcp_servers.nestbolt]
+command = 'C:\DEV\Nestbolt\target\release\nestbolt-mcp.exe'
+env = { NESTBOLT_WORKSPACE = 'C:\path\to\your\cutting\files' }
+tool_timeout_sec = 330
+```
+
+`nest` can run for up to 300 seconds, or up to 600 when its `time_limit_s` is set; `tool_timeout_sec` lets Codex
+wait a little longer than the default (raise it for a longer `time_limit_s`).
+
+**Or install the Claude Code plugin.** It registers the server and a `nestbolt` skill that tells
+the agent when and how to nest. It starts `nestbolt-mcp` from your PATH and doesn't install it:
+extract `nestbolt-mcp` from the [v0.2.0 release](https://github.com/skulitom/Nestbolt/releases/tag/v0.2.0)
+archive for your platform into a folder on your PATH first. Then, inside Claude Code, add the marketplace by its file's URL, so Claude Code
+fetches only the `plugin/` folder rather than cloning the repository and its benchmark data:
+
+```text
+/plugin marketplace add https://raw.githubusercontent.com/skulitom/Nestbolt/main/.claude-plugin/marketplace.json
+/plugin install nestbolt@nestbolt
+```
+
+Restart Claude Code. The workspace is the folder Claude Code was started in. Use the plugin or
+`claude mcp add`, not both.
+
+**Other clients.** The README's [use from agents](../README.md#use-from-agents) section has
+configuration for Kimi Code CLI, OpenCode and DeepSeek Harness (checked on Windows on 2026-11-05; for
+DeepSeek Harness, only that it accepts the configuration), and shows how to install the `nestbolt` skill
+for other agents with `npx skills add skulitom/nestbolt-plugin`.
+
+## Evidence and remaining acceptance
+
+`crates/mcp/tests/connection.rs` starts the real executable as an MCP child
+process, lists the seven tools, imports `examples/parts.svg`, nests twice with
+the same seed (identical layouts when repeatable), validates, exports and
+estimates, and checks that a path outside the workspace is refused.
+
+G7 passed in the [recorded real Claude Code run](../benchmarks/results/g7-claude-20261012T145002Z-3180a8d5.md): the client listed tools, imported a sample SVG, nested with a 10-second budget and exported a layout accepted by the independent validator. The two earlier attempts remain in the evidence.
+
+[v0.2.0](https://github.com/skulitom/Nestbolt/releases/tag/v0.2.0) was released on 2026-11-28, with native archives, notices, checksums and the Windows MCPB, and its [registry publication](https://github.com/skulitom/Nestbolt/actions/runs/46159112353) succeeded the same day. [v0.1.0](https://github.com/skulitom/Nestbolt/releases/tag/v0.1.0) (2026-10-14) and the [v0.2.0-alpha.1 preview](https://github.com/skulitom/Nestbolt/releases/tag/v0.2.0-alpha.1) (2026-10-16, with its [release checks](RELEASE_READINESS.md)) remain available. [Status](STATUS.md) distinguishes completed gates from outstanding requirements. Registry publication remains a separate action after each stable release.
+
+
+## Imported sheet boundaries
+
+`import_parts` discovers the `SHEET` layer independently of cut selection.
+`sheet_layers` chooses other stock layers. Its reply includes `sheet_outlines`
+summaries and a `sheet_outline_count`; actual polygons stay in the library.
+Use `{"from_import":"arranged-sheet-1","count":1}` as a request sheet. The same
+request is used for nesting, validation, re-export and estimation. See
+[stock selection, normalization and curve clearance](IMPORTING.md#sheet-outlines-in-pre-arranged-nests).
+
+
+## LightBurn projects
+
+`import_parts` accepts one `.lbrn2`/`.lbrn` file. Its `lightburn` reply reports the
+source name, unit count, fixed-shape count, origin flags and up to 200 layers,
+including kerf in millimetres. Full XML remains in the library file. Nesting and
+validation derive the rigid units again from that source, including disconnected
+group components; area estimates include every component.
+
+`nest` exports `.lbrn2` automatically for a LightBurn library. `export_layout`
+also accepts `format: "lbrn2"`; omit `format` to use the source default. Its
+`sheet_outline` defaults to true for LightBurn and false for SVG/DXF. Set it to
+false to omit the added T1 boundary. Requests, quantities, rotations, mirrors,
+stock choices, independent validation and no-overwrite rules are shared.
+With lead allowances enabled, separate SVG/DXF cutting files contain original
+cutting curves with the chosen starts and LEADIN review paths, alongside the
+preserved editable project. Engraving, images and their bounding rectangles do
+not become cuts. Without that cutting-sidecar workflow, arbitrary conversion
+to SVG/DXF is refused because it would discard project data.
+See [current import limitations](IMPORTING.md#editable-lightburn-projects),
+including uncached text and mixed fixed/movable groups, and
+[lead setup](LEAD_INS.md) for the separate cutting files. Legacy `.lbrn` inputs
+write modern `.lbrn2` sheet files.

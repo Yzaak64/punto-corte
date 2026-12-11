@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nesting tools compared: Deepnest, SVGnest, Sparrow, MCP and LightBurn | Nestbolt</title>
+    <meta name="description" content="Nestbolt's comparisons: Deepnest, SVGnest and Sparrow benchmarked, nesting tools for AI agents, and LightBurn nesting without Pro.">
+    <link rel="canonical" href="https://skulitom.github.io/Nestbolt/compare/">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%234e79a7'/%3E%3Cpath d='M3 3h5v5H3zM9 9h4v4H9zM9 3h4v4H9z' fill='white'/%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nestbolt">
+    <meta property="og:title" content="Nesting tools compared: Deepnest, SVGnest, Sparrow, MCP and LightBurn | Nestbolt">
+    <meta property="og:description" content="Nestbolt's comparisons: Deepnest, SVGnest and Sparrow benchmarked, nesting tools for AI agents, and LightBurn nesting without Pro.">
+    <meta property="og:url" content="https://skulitom.github.io/Nestbolt/compare/">
+    <meta property="og:image" content="https://skulitom.github.io/Nestbolt/og/deepnest-alternative.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Mechanical benchmark job with frames, inserts, gears and brackets packed at one end of a sheet">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+      {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": "https://skulitom.github.io/Nestbolt/compare/#page",
+          "name": "Nestbolt comparisons",
+          "description": "Nestbolt's comparisons: Deepnest, SVGnest and Sparrow benchmarked, nesting tools for AI agents, and LightBurn nesting without Pro.",
+          "url": "https://skulitom.github.io/Nestbolt/compare/",
+          "dateModified": "2026-12-03",
+          "isPartOf": {
+            "@type": "WebSite",
+            "@id": "https://skulitom.github.io/Nestbolt/#website",
+            "name": "Nestbolt",
+            "url": "https://skulitom.github.io/Nestbolt/"
+          },
+          "about": {
+            "@id": "https://skulitom.github.io/Nestbolt/#software-application"
+          },
+          "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "url": "https://skulitom.github.io/Nestbolt/deepnest-alternative/",
+                "name": "A Deepnest alternative, with the benchmark to inspect"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "url": "https://skulitom.github.io/Nestbolt/compare/nesting-for-ai-agents/",
+                "name": "Nesting for AI agents: Nestbolt, OpenNest, pyFit, Sparrow and Deepnest compared"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "url": "https://skulitom.github.io/Nestbolt/compare/lightburn-nesting-without-pro/",
+                "name": "LightBurn nesting without Pro, including onto offcuts: True Nest, Quick Nest and Nestbolt compared"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://skulitom.github.io/Nestbolt/#software-application",
+          "name": "Nestbolt",
+          "url": "https://skulitom.github.io/Nestbolt/",
+          "applicationCategory": "DesignApplication",
+          "operatingSystem": "Web browser, Windows, Linux, macOS",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "license": "https://opensource.org/licenses/MIT",
+          "downloadUrl": "https://github.com/skulitom/Nestbolt/releases",
+          "sameAs": "https://github.com/skulitom/Nestbolt",
+          "description": "Free, open-source nesting for people who cut fixed sheets: laser cutters, CNC routers, plasma, waterjet, fabric and leather. Nestbolt arranges parts so they use the least material. It runs in your browser (nothing is uploaded), on the command line, and as an MCP server that AI agents can call.",
+          "author": {
+            "@type": "Person",
+            "name": "skulitom",
+            "url": "https://github.com/skulitom"
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="../"><strong>Nestbolt</strong></a></li>
+          <li>
+            <span>Guides:</span>
+            <ul>
+              <li><a href="../free-nesting-software-laser-cutting/">Free nesting</a></li>
+              <li><a href="../deepnest-alternative/">Deepnest alternative</a></li>
+              <li><a href="../nest-svg-dxf-in-browser/">SVG/DXF in the browser</a></li>
+            </ul>
+          </li>
+          <li><a href="../nesting-examples/">Examples</a></li>
+          <li><a href="../results/">Benchmark results</a></li>
+          <li><a href="https://github.com/skulitom/Nestbolt">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <article>
+        <h1>Nestbolt comparisons</h1>
+        <p>We make Nestbolt. Three pages compare it with other nesting tools. The Deepnest alternative page gives the material use measured in Nestbolt's frozen benchmark against Deepnest, SVGnest and Sparrow, with the date of the run. The nesting for AI agents page lists which nesting tools an AI agent can call through an MCP server, a command line or a library; it says which numbers we measured and which we read from the other tools' own pages, and when it was last checked. The LightBurn page sets out the nesting options for LightBurn users without Pro, from LightBurn's own docs, beta notes, forum and early-access page, with a measured run of Nestbolt's LightBurn preview.</p>
+        <h2><a href="../deepnest-alternative/">A Deepnest alternative, with the benchmark to inspect</a></h2>
+        <p>Checked 2026-11-22. In Nestbolt's frozen v1 benchmark (build <code>75cbb32</code>, final acceptance run of 2026-10-13), Nestbolt used 8.5% less material at the median than the best of Deepnest, SVGnest and Sparrow at equal 60-second budgets, and 9.6% at 300 seconds on the long subset. Sparrow, which Nestbolt builds on, still wins 8 of the 56 jobs at 60 seconds. The Deepnest in that run was deepnest-next as of 6 October 2026, not the 1.6.0-beta.0 and 1.6.0-beta.1 pre-releases of 20 and 21 November 2026, which we have not run. The page explains how the benchmark was run, what changed in those two pre-releases, when to choose Deepnest instead and where Sparrow wins. The <a href="../results/">results page</a> has every per-job number.</p>
+        <p id="dxf-import-2026-11-27"><strong>Nestbolt's DXF import, checked 2026-11-27.</strong> On 27 drawings we made of the same three plates, the command-line build of Nestbolt's <code>main</code> branch (commit <code>4ac32f7</code>) passed 12 of 12 checks, on the <code>$INSUNITS</code> units with codes 1 to 21, binary DXF, a frozen and a switched-off layer, and 38 plates placed on three sheets and counted again in the exported DXF. The v0.2.0-alpha.1 download passed 7 of the 12 and v0.1.0 passed 6; neither of those two has the DXF import changes merged on 24 November 2026. The <a href="https://github.com/skulitom/Nestbolt/releases/tag/v0.2.0">v0.2.0 release</a> of 28 November 2026 does: on 2026-11-30 its Windows download passed 12 of 12 with the same script and files. The release notes say not every held-out shop file imports exactly yet, so check each import report before cutting. Only Nestbolt's command line was run on these files; we did not test the hosted app. <a href="data/dxf-fixtures-2026-11-27/README.txt">Fixtures, script and results</a>.</p>
+        <h2><a href="nesting-for-ai-agents/">Nesting for AI agents: Nestbolt, OpenNest, pyFit, Sparrow and Deepnest compared</a></h2>
+        <p>Checked 2026-11-22 (the v0.2.0 tool count: 2026-11-30). Reading the tools' repositories, three MCP directories and GitHub search, we found three open-source nesting tools that an AI agent can call over MCP, the same three as on 2026-10-20: Nestbolt (5 tools in v0.1.0, 7 in v0.2.0 of 28 November; SVG and DXF in), OpenNest by ajisaacs (19 tools in its v0.7.0 source and 33 on its master branch; DXF, DWG or SVG in; built from source) and pyFit (4 tools). SmartCut, CutOptim and NestSolver are hosted MCP services that nest true shapes, and the desktop program nestpro, which has an MCP server and a command line, publishes its source under a small-business licence, not an open-source one. Sparrow, CLI-nesting and sheetnest also have command lines, while Deepnest and SVGnest have none. We ran only Nestbolt: three fresh v0.1.0 MCP servers nested its example job six times, placing 32 of 32 parts on one sheet each time, and all six layouts were byte-identical, to each other and to the six from 2026-10-20. Everything about the other tools comes from their own documentation.</p>
+        <p><strong>LightBurn MCP servers (read 2026-12-03):</strong> we found no MCP server published by LightBurn Software; LightBurn 2.2 and later have a local REST API. We found two third-party MCP servers made for LightBurn: one wraps that API for the project open in LightBurn, the other reads and edits LightBurn project files without LightBurn running. Nestbolt's MCP server nests the groups of a LightBurn project onto fixed sheets and writes <code>.lbrn2</code> files back, a preview feature that we ran on v0.2.0 that day; the hosted ENCY Nest also takes LightBurn files over MCP. <a href="nesting-for-ai-agents/#lightburn-mcp">LightBurn and MCP: the four servers and our run</a>.</p>
+        <h2><a href="lightburn-nesting-without-pro/">LightBurn nesting without Pro, including onto offcuts: True Nest, Quick Nest and Nestbolt compared</a></h2>
+        <p>Checked 2026-11-21. In LightBurn 2.2, True Nest needs a Pro licence ($199, or a $100 upgrade from Core, the upgrade price as read on 2026-11-05); Core has Quick Nest, which packs bounding rectangles, and SVGNest (External), which uses the SVGnest.com website. LightBurn 2.3, in public beta since 11 November 2026, adds Full Nest, which nests around shapes locked inside the container (LightBurn's lead developer, 18 November 2026); LightBurn's early-access page says some new features require Pro without naming them, and we found no release date for 2.3. We ran Nestbolt's free v0.2.0-alpha.1 preview on a three-layer LightBurn project of engraved ornaments: 18 on one 12 × 12 inch sheet, 13 on a traced offcut and 11 on a partly used sheet with two holes, each written back as an editable <code>.lbrn2</code> with every layer kept, checked by our own script. LightBurn was not run; its facts come from its own docs, beta notes, early-access page, forum and feature-request board.</p>
+        <p>The current release is <a href="https://github.com/skulitom/Nestbolt/releases/tag/v0.2.0">v0.2.0</a> (28 November 2026); the hosted browser app is built from <code>main</code>, so it can be newer.</p>
+        <h2>Comparisons for our other tools</h2>
+        <ul>
+          <li><a href="https://skulitom.github.io/Anode/compare/windows-desktop-automation-for-ai-agents/">Windows desktop automation for AI agents</a> (Anode, checked 2026-10-16)</li>
+          <li><a href="https://skulitom.github.io/Pixelbolt/compare/pixel-art-mcp-servers-for-ai-agents/">Pixel art and sprite MCP servers for AI agents</a> (Pixelbolt, checked 2026-10-17)</li>
+          <li><a href="https://skulitom.github.io/Pixelbolt/compare/pixel-fx-designer-alternatives/">Pixel FX Designer alternatives</a> (Pixelbolt, checked 2026-10-19)</li>
+          <li><a href="https://skulitom.github.io/Cutbolt/compare/local-video-editing-mcp-servers/">Local video editing MCP servers for AI agents</a> (Cutbolt, checked 2026-10-17)</li>
+          <li><a href="https://skulitom.github.io/Inkbolt/compare/svg-vector-editing-mcp-servers/">SVG and vector editing MCP servers for AI agents</a> (Inkbolt, checked 2026-10-18)</li>
+        </ul>
+        <!-- nestbolt-all-pages:start -->
+        <nav class="all-pages" aria-labelledby="all-pages-heading">
+          <h2 id="all-pages-heading">All Nestbolt pages</h2>
+          <p><a href="../">Open the Nestbolt app</a>: free nesting in your browser; files never leave your device. See also the <a href="../results/">benchmark results</a>.</p>
+          <h3>Guides</h3>
+          <ul>
+            <li><a href="../free-nesting-software-laser-cutting/">Free nesting software for laser cutting and CNC</a></li>
+            <li><a href="../nest-svg-dxf-in-browser/">Nest SVG and DXF parts in your browser</a></li>
+          </ul>
+          <h3>Comparisons</h3>
+          <ul>
+            <li><span aria-current="page">Nestbolt comparisons (this page)</span></li>
+            <li><a href="../deepnest-alternative/">A Deepnest alternative, with the benchmark to inspect</a></li>
+            <li><a href="nesting-for-ai-agents/">Nesting for AI agents: Nestbolt, OpenNest, pyFit, Sparrow and Deepnest compared</a></li>
+            <li><a href="lightburn-nesting-without-pro/">LightBurn nesting without Pro, including onto offcuts: True Nest, Quick Nest and Nestbolt compared</a></li>
+          </ul>
+          <h3>Examples</h3>
+          <ul>
+            <li><a href="../nesting-examples/">Five nesting examples to try in your browser</a></li>
+            <li><a href="../nesting-examples/finger-jointed-boxes/">Nest two finger-jointed boxes</a></li>
+            <li><a href="../nesting-examples/letters-inside-letters/">Nest small letters inside larger letters</a></li>
+            <li><a href="../nesting-examples/mechanical-parts-kit/">Nest a mechanical kit on a plywood sheet</a></li>
+            <li><a href="../nesting-examples/sewing-pattern-fabric-roll/">Nest a sewing pattern with grain constraints</a></li>
+            <li><a href="../nesting-examples/interlocking-gears/">Nest gears with free rotation</a></li>
+            <li><a href="../nesting-examples/agent-drawn-key-rack/">Nest a key rack an AI agent drew in Inkbolt</a></li>
+            <li><a href="../nesting-examples/nest-parts-onto-scrap-offcut/">Nest parts onto a remnant or irregular offcut</a></li>
+            <li><a href="../nesting-examples/nest-laser-cut-kit-keep-layers/">Nest a laser-cut kit onto your plywood sheets and keep its layers</a></li>
+            <li><a href="../nesting-examples/nest-christmas-ornaments-on-one-sheet/">How many ornaments fit on a 12 × 12 inch sheet?</a></li>
+          </ul>
+        </nav>
+        <!-- nestbolt-all-pages:end -->
+      </article>
+    </main>
+    <footer>
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="../">App</a></li>
+          <li><a href="https://github.com/skulitom/Nestbolt">GitHub</a></li>
+          <li><a href="https://github.com/skulitom/Nestbolt/releases">Releases</a></li>
+          <li><a href="../results/">Benchmark results</a></li>
+          <li><a href="https://github.com/skulitom/Nestbolt/blob/main/docs/AGENT_INTERFACE.md">AI agents / MCP</a></li>
+        </ul>
+      </nav>
+      <p>From the same author: <a href="https://github.com/skulitom/Anode">Anode</a>, <a href="https://github.com/skulitom/Pixelbolt">Pixelbolt</a>, <a href="https://github.com/skulitom/Cutbolt">Cutbolt</a> and <a href="https://github.com/skulitom/Inkbolt">Inkbolt</a>.</p>
+      <p>Nestbolt is MIT licensed. It gives no machine-safety or fit certification.</p>
+    </footer>
+  </body>
+</html>

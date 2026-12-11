@@ -1,0 +1,25 @@
+# Todo lo que se genera al instalar o al usar el POS se queda en cada computadora: nunca se sube.
+**/servidor.conf
+**/compartir.conf
+**/pos/servidor/.env
+**/pos/registro-servidor.log
+**/pos/servidor/servidor.log*
+**/base-datos/datos/
+**/base-datos/pgsql/
+**/base-datos/socket/
+**/base-datos/respaldos/
+**/base-datos/mudanza-recibida-*/
+**/base-datos/clave.txt
+**/base-datos/primer-acceso.txt
+**/base-datos/puerto.txt
+**/base-datos/version-esquema.txt
+**/base-datos/postgresql-*-windows-x64-binaries.zip
+**/archivos/
+*.log
+# Firma de la app de Android: es de quien la compila.
+android/firma.keystore
+android/firma.clave
+android/out/
+# Compilación
+**/target/
+__pycache__/

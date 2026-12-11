@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Punto de corte",
+  "version": "2.0.0",
+  "identifier": "mx.puntocorte.pos",
+  "build": { "frontendDist": "cargando" },
+  "app": {
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+}

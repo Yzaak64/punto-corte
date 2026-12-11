@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Punto de corte</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #0f172a; color: #e2e8f0; font-family: system-ui, sans-serif;
+  }
+  .rueda {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 4px solid #334155; border-top-color: #38bdf8;
+    animation: girar 0.9s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  #estado { color: #94a3b8; font-size: 14px; max-width: 640px; text-align: center; line-height: 1.6; }
+  #estado.error { color: #fca5a5; }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 4px; }
+  a { color: #38bdf8; }
+  #elegir { display: none; background: #1e293b; padding: 22px 26px; border-radius: 12px; width: min(520px, 90vw); }
+  #elegir h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+  #elegir p { color: #94a3b8; font-size: 13px; line-height: 1.5; margin: 6px 0 14px; }
+  #elegir label { display: flex; gap: 10px; align-items: center; margin: 10px 0; cursor: pointer; }
+  #elegir input[type=text] { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 15px; margin-top: 6px; }
+  #elegir .botones { display: flex; gap: 10px; margin-top: 18px; }
+  #elegir button { flex: 1; padding: 10px; border: 0; border-radius: 8px; font-size: 15px; cursor: pointer; background: #38bdf8; color: #0f172a; font-weight: 600; }
+  #elegir button.b { background: #334155; color: #e2e8f0; font-weight: 400; }
+</style>
+</head>
+<body>
+  <form id="elegir" onsubmit="guardarServidor(event)">
+    <h2>Servidor del POS</h2>
+    <p>Elige dónde está la base de datos que usa esta computadora. Con otra computadora, aquí no se enciende nada:
+       solo se abre el POS de allá por Tailscale (su dirección está en su POS › Configuración › Celular).</p>
+    <label><input type="radio" name="donde" value="local" checked /> Esta computadora</label>
+    <label><input type="radio" name="donde" value="otra" id="otra" /> Otra computadora</label>
+    <input type="text" id="url" placeholder="http://100.x.x.x:3000" oninput="document.getElementById('otra').checked = true" />
+    <div class="botones">
+      <button type="submit">Guardar y volver a abrir</button>
+      <button type="button" class="b" onclick="history.back()">Cancelar</button>
+    </div>
+  </form>
+  <div class="rueda" id="rueda"></div>
+  <h1>Punto de corte</h1>
+  <p id="estado">Encendiendo la base de datos y el servidor…</p>
+  <script>
+    // La app de escritorio llama a estas funciones mientras arranca.
+    window.mostrarEstado = (texto) => { document.getElementById("estado").textContent = texto; };
+    window.mostrarError = (html) => {
+      const e = document.getElementById("estado");
+      e.innerHTML = html;
+      e.className = "error";
+      document.getElementById("rueda").style.display = "none";
+    };
+    // Elegir servidor (menú Servidor › Elegir servidor…).
+    const q = new URLSearchParams(location.search);
+    if (q.has("elegir")) {
+      document.getElementById("rueda").style.display = "none";
+      document.querySelector("h1").style.display = "none";
+      document.getElementById("estado").style.display = "none";
+      document.getElementById("elegir").style.display = "block";
+      const actual = q.get("actual") || "";
+      if (actual) { document.getElementById("otra").checked = true; document.getElementById("url").value = actual; }
+    }
+    function guardarServidor(ev) {
+      ev.preventDefault();
+      const otra = document.getElementById("otra").checked;
+      const url = otra ? document.getElementById("url").value.trim() : "";
+      if (otra && !url) { document.getElementById("url").focus(); return; }
+      location.href = "https://elegir-servidor.local/?url=" + encodeURIComponent(url);
+    }
+  </script>
+</body>
+</html>

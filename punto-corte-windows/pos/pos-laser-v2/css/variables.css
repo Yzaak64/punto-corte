@@ -1,0 +1,39 @@
+:root {
+/* Colores principales y superficies */
+--fondo: #0f172a;
+--fondo-elevado: #111827;
+--panel: #1e293b;
+--panel-secundario: #273549;
+--input-fondo: #0b1220;
+
+/* Texto */
+--texto: #f8fafc;
+--texto-suave: #94a3b8;
+--texto-error: #fca5a5;
+
+/* Bordes */
+--borde: #334155;
+--borde-fuerte: #475569;
+
+/* Estados y acentos */
+--primario: #2563eb;
+--primario-hover: #1d4ed8;
+--secundario: #475569;
+--secundario-hover: #334155;
+--verde: #16a34a;
+--verde-hover: #15803d;
+--amarillo: #d97706;
+--amarillo-hover: #b45309;
+--rojo: #dc2626;
+--rojo-hover: #b91c1c;
+--azul: #0284c7;
+--gris: #64748b;
+
+/* Tipografía, bordes y espaciado */
+--fuente: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+--radio-sm: 4px;
+--radio-md: 8px;
+--radio-lg: 12px;
+--radio-pill: 999px;
+--sombra-panel: 0 10px 25px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,41 @@
+# Nestbolt
+
+> Free, open-source nesting for people who cut fixed sheets: laser cutters, CNC routers, plasma, waterjet, fabric and leather. Nestbolt arranges parts so they use the least material. It runs in your browser (nothing is uploaded), on the command line, and as an MCP server that AI agents can call.
+
+## App
+
+- [Browser app](https://skulitom.github.io/Nestbolt/): nest locally in a build from main; files never leave your computer.
+
+## Guides
+
+- [Free nesting for laser cutting](https://skulitom.github.io/Nestbolt/free-nesting-software-laser-cutting/): sheet settings, browser workflow, exports and limitations for cutting jobs.
+- [Nestbolt vs Deepnest and SVGnest](https://skulitom.github.io/Nestbolt/deepnest-alternative/): the frozen comparison with Deepnest, SVGnest and Sparrow, including where Sparrow wins.
+- [Nest SVG and DXF in the browser](https://skulitom.github.io/Nestbolt/nest-svg-dxf-in-browser/): private local import, geometry review, spacing, rotations and export.
+- [Nesting for AI agents, compared](https://skulitom.github.io/Nestbolt/compare/nesting-for-ai-agents/): which nesting tools an agent can drive (MCP server, CLI or library; open source, plus hosted services), their formats and sheet models, and a measured run of nestbolt-mcp v0.1.0 (checked 2026-11-22).
+- [LightBurn nesting without Pro, compared](https://skulitom.github.io/Nestbolt/compare/lightburn-nesting-without-pro/): True Nest (Pro only), Quick Nest and SVGNest (External) from LightBurn's docs, and a measured run of Nestbolt's v0.2.0-alpha.1 preview on a three-layer .lbrn2 project nested onto a full 12 × 12 inch sheet and two offcuts, with every layer kept; also what LightBurn's lead developer and early-access page say about Full Nest in the 2.3 beta (checked 2026-11-21).
+- [All comparisons](https://skulitom.github.io/Nestbolt/compare/): an index of Nestbolt's comparison pages (the Deepnest, SVGnest and Sparrow benchmark, nesting for AI agents, and LightBurn nesting without Pro), with links to the comparison pages for Anode, Pixelbolt, Cutbolt and Inkbolt.
+
+## Examples
+
+- [Five bundled examples](https://skulitom.github.io/Nestbolt/nesting-examples/): drawing summaries, exact settings, source credits and instructions for trying each job.
+- [Finger-jointed boxes](https://skulitom.github.io/Nestbolt/nesting-examples/finger-jointed-boxes/): two 99 × 63 × 45 mm finger-jointed boxes, 12 panels, on a 400 × 300 mm laser bed.
+- [Letters inside letters](https://skulitom.github.io/Nestbolt/nesting-examples/letters-inside-letters/): 147 glyphs in four sizes; small ones nest inside the holes of large ones.
+- [Mechanical parts kit](https://skulitom.github.io/Nestbolt/nesting-examples/mechanical-parts-kit/): 138 brackets, cogs, frames and inserts on a 1220 × 2440 mm plywood sheet; inserts go in the frames.
+- [Sewing pattern on a fabric roll](https://skulitom.github.io/Nestbolt/nesting-examples/sewing-pattern-fabric-roll/): Ten FreeSewing T-shirts (40 pieces) on a 1500 mm fabric roll; grain keeps pieces at 0° or 180°.
+- [Interlocking gears](https://skulitom.github.io/Nestbolt/nesting-examples/interlocking-gears/): 40 gears in two sizes with free rotation, so teeth can mesh, on a 300 × 200 mm bed.
+- [Agent-drawn key rack](https://skulitom.github.io/Nestbolt/nesting-examples/agent-drawn-key-rack/): an AI agent drew 8 plywood parts in Inkbolt and exported SVG; Nestbolt's CLI nested them on a 300 × 200 mm sheet, with the exact commands.
+- [Nest parts onto a remnant or irregular offcut](https://skulitom.github.io/Nestbolt/nesting-examples/nest-parts-onto-scrap-offcut/): a remnant drawn on a SHEET layer and selected with from_import, fill_area mode placing what fits on a partly used sheet, an offcut outline traced with Maskbolt from a rendered picture (not a photo), the steps from a LightBurn project (a preview feature), and what LightBurn 2.2, the LightBurn 2.3 beta and sparrow/studio do with remnants, from their own pages (checked 2026-11-21); measured results and the exact commands.
+- [Nest a laser-cut kit and keep its layers](https://skulitom.github.io/Nestbolt/nesting-examples/nest-laser-cut-kit-keep-layers/): a 12-part LightBurn project (.lbrn2) with cut, engrave and part-number layers, nested onto 300 × 300 mm plywood as one editable .lbrn2 per sheet with every layer and its settings kept (LightBurn project nesting is a preview feature); group each part first; measured results and the exact commands.
+- [How many ornaments fit on a 12 × 12 inch sheet](https://skulitom.github.io/Nestbolt/nesting-examples/nest-christmas-ornaments-on-one-sheet/): six ornament designs about 3 in tall, measured on 2026-11-01: 17 to 26 per sheet depending on the shape (a bounding-box grid holds 12 to 15), a mixed set of 18 on one sheet, browser-app steps, the commands and ready-to-cut SVG sheets.
+
+## Benchmark results
+
+- [Results](https://skulitom.github.io/Nestbolt/results/): every per-job number, tool revision, seed and hardware for the frozen benchmark.
+
+## GitHub documentation
+
+- [README](https://github.com/skulitom/Nestbolt/blob/main/README.md): features, quick start, browser app and release downloads.
+- [Agent interface](https://github.com/skulitom/Nestbolt/blob/main/docs/AGENT_INTERFACE.md): MCP tools, request format, workspace rules and agent setup.
+- [Importing](https://github.com/skulitom/Nestbolt/blob/main/docs/IMPORTING.md): geometry, units, cutting layers, explicit repairs and import reports.
+- [Status](https://github.com/skulitom/Nestbolt/blob/main/docs/STATUS.md): completed milestones, supporting evidence and remaining work.
+- [Benchmarks](https://github.com/skulitom/Nestbolt/blob/main/BENCHMARKS.md): every benchmark run, including failures.

@@ -1,0 +1,876 @@
+* text=auto eol=lf
+*.png binary
+*.zip binary
+*.wasm binary
+# Native export evidence is hashed as saved by LightBurn, including CRLF.
+benchmarks/results/h2-lightburn-*/*.lbrn2 -text -whitespace
+benchmarks/results/h3-native-probe-*/*.lbrn2 -text -whitespace
+benchmarks/results/h3-native-probe-*/*.observation.txt -text -whitespace
+# Integration records retain checksummed executable output and browser archives.
+benchmarks/results/h3-surfaces-*/** -text -whitespace
+benchmarks/results/h3-legacy-*/** -text -whitespace
+benchmarks/results/h3-lightburn-*/** -text -whitespace
+benchmarks/results/h5-lightburn-*/** -text -whitespace
+benchmarks/results/h6-starts-*/** -text -whitespace
+# Captured test diagnostics retain their original spaces and blank lines.
+benchmarks/results/h6-lead-kernel-checks-*/*.log -whitespace
+# Corpus hashes describe original bytes, including CAD-writer line endings and
+# whitespace. Never normalize licensed source files or native format probes.
+benchmarks/datasets/shop/real/** -text -whitespace
+benchmarks/datasets/shop/licences/** -text -whitespace
+benchmarks/datasets/shop/probes/** -text -whitespace
+benchmarks/datasets/shop/native/** -text -whitespace
+benchmarks/datasets/shop/public-lightburn/** -text -whitespace
+benchmarks/datasets/shop/robustness/** -text -whitespace
+benchmarks/datasets/shop/oracle-svg/** -text -whitespace
+benchmarks/datasets/shop/references/** -text -whitespace
+benchmarks/datasets/shop/generated/*.dxf -text -whitespace
+
+benchmarks/results/reconciliation-20261015/*.log -whitespace
+benchmarks/results/h6-lead-native-calibration-*/** -text -whitespace
+benchmarks/makers/source-downloads/*.svg -text -whitespace
+benchmarks/results/ci-openclipart-outage-*/*.log -whitespace
+benchmarks/results/h6-lead-planner-checks-*/*.log -text -whitespace
+benchmarks/results/h6-lead-coupons-*/** -text -whitespace
+benchmarks/results/h6-lead-surfaces-*/** -text -whitespace
+benchmarks/results/h6-lead-settings-*/** -text -whitespace
+benchmarks/results/h6-lead-source-*/** -text -whitespace
+benchmarks/results/h6-lead-group-*/** -text -whitespace
+benchmarks/results/h6-material-*/** -text -whitespace
+benchmarks/datasets/cutting/** -text
+benchmarks/results/h5-common-*/** -text -whitespace
+benchmarks/results/h5-bonus-checks-*/** -text -whitespace
+benchmarks/results/h5-deepnest-*/** -text -whitespace
+benchmarks/results/h5-cutting-checks-*/** -text -whitespace
+# Preview evidence keeps exact captured bytes, including diagnostic blank lines.
+benchmarks/results/h2-native-warning-probe-20261016-v3/** -text -whitespace
+benchmarks/results/release-surface-probe-20261016*/** -text -whitespace
+benchmarks/results/preview-integration-20261016/** -text -whitespace
+benchmarks/results/h4-preview-development-20261016/** -text -whitespace
+benchmarks/results/preview-release-dryrun-20261016/** -text -whitespace
+benchmarks/results/h5-exchange-observer-20261016/** -text -whitespace
+benchmarks/results/h5-exchange-pilot-20261016/** -text -whitespace
+benchmarks/results/h4-preview-chrome-failure-20261016/** -text -whitespace
+benchmarks/results/h4-score-chunks-preparation-20261016/** -text -whitespace
+benchmarks/results/h4-score-chunks-probe-20261016/** -text -whitespace
+benchmarks/results/h5-exchange-pilot-v2-20261016/** -text -whitespace
+benchmarks/results/h5-exchange-path-20261016/** -text -whitespace
+benchmarks/results/h4-score-integration-20261016/** -text -whitespace
+benchmarks/results/h4-preview-score-release-20261016/** -text -whitespace
+
+benchmarks/results/preview-score-release-dryrun-20261016/** -text -whitespace
+
+benchmarks/results/h4-preview-score-scale-plan-20261016/** -text -whitespace
+
+benchmarks/results/h5-early-exchange-preparation-20261016/** -text -whitespace
+
+benchmarks/results/h5-early-exchange-pilot-20261016/** -text -whitespace
+
+benchmarks/results/preview-score-ci-20261016/** -text -whitespace
+
+benchmarks/results/h4-requirement-preflight-20261016/** -text -whitespace
+
+benchmarks/results/competitor-stop-review-20261016/** -text -whitespace
+
+benchmarks/results/h4-export-fidelity-preparation-20261016/** -text -whitespace
+
+benchmarks/results/h4-current-profile-plan-20261016/** -text -whitespace
+
+benchmarks/results/h4-browser-profile-20261016T040030Z/** -text -whitespace
+
+benchmarks/results/h4-quadtree-depth-preparation-20261016/** -text -whitespace
+benchmarks/results/h4-quadtree-depth-probe-20261016/** -text -whitespace
+
+benchmarks/results/h5-exchange-diagnosis-preparation-20261016/** -text -whitespace
+benchmarks/results/h5-exchange-diagnosis-20261016/** -text -whitespace
+
+benchmarks/results/h5-obstruction-set-preparation-20261016/** -text -whitespace
+
+benchmarks/results/h4-depth-integration-20261016/** -text -whitespace
+benchmarks/results/h4-preview-depth-release-20261016/** -text -whitespace
+benchmarks/results/h4-preview-depth-scale-plan-20261016/** -text -whitespace
+
+benchmarks/results/h5-obstruction-set-pilot-20261016/** -text -whitespace
+
+benchmarks/results/h4-depth-requirement-preflight-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-release-dryrun-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-features-20261016/** -text -whitespace
+
+benchmarks/results/h2-depth-applicability-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-hosted-checks-20261016/** -text -whitespace
+
+benchmarks/results/h4-depth-reboot-recovery-20261016/** -text -whitespace
+
+benchmarks/results/h4-depth-recovered-scale-plan-20261016/** -text -whitespace
+
+benchmarks/results/h5-obstruction-set-recovered-pilot-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-completed-features-20261016/** -text -whitespace
+
+benchmarks/results/h4-curve-scale-20261016T092911Z/** -text -whitespace
+
+benchmarks/results/h4-g5-scale-20261016T093429Z/** -text -whitespace
+
+benchmarks/results/h4-depth-scale-20261016/** -text -whitespace
+
+benchmarks/results/h4-depth-complete-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-published-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-publication-audit-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-published-features-20261016/** -text -whitespace
+
+benchmarks/results/preview-depth-followup-ci-20261016/** -text -whitespace
+
+benchmarks/results/reconciliation-20261017/** -text -whitespace
+
+benchmarks/results/h5-obstruction-stage-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-obstruction-stage-diagnosis-20261017/** -text -whitespace
+
+benchmarks/results/h5-area-witness-20261017/** -text -whitespace
+
+benchmarks/results/h5-complete-set-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-complete-set-pilot-20261017/** -text -whitespace
+
+benchmarks/results/browser-lead-budget-20261017/** -text -whitespace
+
+benchmarks/results/h5-complete-stage-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-complete-stage-diagnosis-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-frame-witness-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-frame-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-frame-pilot-20261017/** -text -whitespace
+
+benchmarks/results/browser-lead-hosted-confirmation-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-frame-stage-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-frame-stage-diagnosis-20261017/** -text -whitespace
+
+benchmarks/results/h5-balanced-exchange-witness-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-capacity-preparation-20261017/** -text -whitespace
+
+benchmarks/results/h5-return-capacity-diagnosis-20261017/** -text -whitespace
+
+benchmarks/results/h5-assignment-repack-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-assignment-repack-20261018/** -text -whitespace
+
+benchmarks/results/h5-return-reuse-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-return-reuse-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-return-reuse-stage-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-return-reuse-stage-diagnosis-20261018/** -text -whitespace
+
+benchmarks/results/h5-balanced-group-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-balanced-group-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-balanced-stage-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-balanced-stage-20261018/** -text -whitespace
+
+benchmarks/results/h5-post-exchange-fill-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-post-exchange-fill-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-productive-exchange-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-productive-exchange-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-productive-stage-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-productive-stage-20261018/** -text -whitespace
+
+benchmarks/results/h5-mixed-exchange-witness-20261018/** -text -whitespace
+
+benchmarks/results/h5-mixed-exchange-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-mixed-exchange-pilot-20261018/** -text -whitespace
+
+benchmarks/results/competitor-stop-review-20261018/** -text -whitespace
+
+benchmarks/results/h5-mixed-stage-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-mixed-stage-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-return-witness-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-return-review-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-return-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-return-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-stage-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-larger-stage-20261018/** -text -whitespace
+
+benchmarks/results/h5-exact-state-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-exact-state-20261018/** -text -whitespace
+
+benchmarks/results/h5-exact-reject-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-exact-reject-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-material-profile-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-material-profile-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-frontier-observer-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-frontier-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-priority-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-priority-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-observer-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-pair-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-pair-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-pair-observer-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-boundary-pair-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-exchange-failure-observer-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-exchange-failure-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-contained-return-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-contained-return-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-free-return-preparation-20261018/** -text -whitespace
+benchmarks/results/h5-free-return-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-free-return-observer-preparation-20261018/** -text -whitespace
+benchmarks/results/h5-free-return-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-exchange-chain-preparation-20261018/** -text -whitespace
+benchmarks/results/h5-exchange-chain-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-continuous-repair-failure-20261018/** -text -whitespace
+
+benchmarks/results/h5-extended-repair-preparation-20261018/** -text -whitespace
+benchmarks/results/h5-extended-repair-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-assignment-bridge-preparation-20261018/** -text -whitespace
+benchmarks/results/h5-assignment-bridge-pilot-20261018/** -text -whitespace
+benchmarks/results/h5-joint-repair-witness-20261018/** -text -whitespace
+benchmarks/results/h5-joint-repair-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-joint-repair-pilot-20261018/** -text -whitespace
+
+benchmarks/results/h5-joint-observer-20261018/** -text -whitespace
+
+benchmarks/results/h5-joint-observer-preparation-20261018/** -text -whitespace
+
+benchmarks/results/h5-frontier-witness-20261018/** -text -whitespace
+benchmarks/results/h5-frontier-preparation-20261018/** -text -whitespace
+
+benchmarks/results/browser-curve-initial-layout-20261018/** -text -whitespace
+
+benchmarks/results/h5-source-frontier-pilot-20261018/** -text -whitespace
+
+benchmarks/results/browser-curve-hosted-confirmation-20261018/** -text -whitespace
+
+benchmarks/results/h5-saved-gap-diagnosis-20261018/** -text -whitespace
+
+benchmarks/results/h5-pattern-construction-20261018/** -text -whitespace
+
+benchmarks/results/h5-outline-construction-20261018/** -text -whitespace
+
+benchmarks/results/h5-pattern-joint-diagnosis-20261018/** -text -whitespace
+
+benchmarks/results/h5-native-collision-diagnosis-20261018/** -text -whitespace
+
+benchmarks/results/h5-terminal-repair-diagnosis-20261018/** -text -whitespace
+
+benchmarks/results/h5-saved-placement-selection-20261018/** -text -whitespace
+
+benchmarks/results/h5-contact-selection-20261018/** -text -whitespace
+
+benchmarks/results/h5-cog-lattices-20261018/** -text -whitespace
+
+benchmarks/results/h5-ragged-pockets-20261018/** -text -whitespace
+
+benchmarks/results/h5-outline-contact-direction-20261018/** -text -whitespace
+
+benchmarks/results/h5-aligned-pockets-and-rows-20261018/** -text -whitespace
+
+benchmarks/results/h2-gate-decision-20261020/** -text -whitespace
+
+benchmarks/results/h5-coordinated-contact-selection-20261020/** -text -whitespace
+
+benchmarks/results/h5-area-capacity-relaxations-20261020/** -text -whitespace
+
+benchmarks/results/h5-whole-group-diagnosis-20261020/** -text -whitespace
+
+benchmarks/results/h5-frame-bracket-diagnosis-20261020/** -text -whitespace
+
+benchmarks/results/h5-dominated-poses-and-seeds-20261020/** -text -whitespace
+
+benchmarks/results/h5-seeded-search-and-move-bounds-20261020/** -text -whitespace
+
+benchmarks/results/h5-insert-blockers-and-frame-contacts-20261020/** -text -whitespace
+
+benchmarks/results/h5-frame-capacity-and-joint-small-parts-20261020/** -text -whitespace
+
+benchmarks/results/h5-cog-free-regions-and-continuous-capacity-20261020/** -text -whitespace
+
+benchmarks/results/h5-single-non-cog-release-census-20261020/** -text -whitespace
+
+benchmarks/results/h5-single-frame-continuous-regions-20261020/** -text -whitespace
+
+benchmarks/results/h5-joint-frame-cog-construction-20261020/** -text -whitespace
+
+benchmarks/results/h5-group-choice-20261023/** -text -whitespace
+
+benchmarks/results/h5-cog-insert-regions-20261023/** -text -whitespace
+
+benchmarks/results/h5-wide-small-selection-20261023/** -text -whitespace
+
+benchmarks/results/h5-dense-wide-progress-20261023/** -text -whitespace
+
+benchmarks/results/h5-dense-cog-limit-20261023/** -text -whitespace
+
+benchmarks/results/h5-complete-cog-small-relocation-20261023/** -text -whitespace
+
+benchmarks/results/h5-complete-cog-group-choice-20261023/** -text -whitespace
+
+benchmarks/results/h5-two-sheet-cog-progress-20261023/** -text -whitespace
+
+benchmarks/results/h5-frame-compound-limits-20261023/** -text -whitespace
+
+benchmarks/results/h5-latest-wide-joint-progress-20261023/** -text -whitespace
+
+benchmarks/results/h5-wide-core-compound-limits-20261023/** -text -whitespace
+
+benchmarks/results/h5-expanded-frame-joint-20261023/** -text -whitespace
+
+benchmarks/results/h5-individual-frame-joint-20261023/** -text -whitespace
+
+benchmarks/results/h5-one-cog-release-joint-20261023/** -text -whitespace
+
+benchmarks/results/h5-one-cog-continuous-regions-20261023/** -text -whitespace
+
+benchmarks/results/h5-continuous-cog-joint-20261023/** -text -whitespace
+
+benchmarks/results/h5-shifted-core-small-joint-20261023/** -text -whitespace
+
+benchmarks/results/h5-small-pair-joint-20261025/** -text -whitespace
+
+benchmarks/results/h5-occupied-area-relaxation-20261025/** -text -whitespace
+
+benchmarks/results/h5-direct-coordinate-domains-20261025/** -text -whitespace
+
+benchmarks/results/h5-direct-coordinate-selection-20261025/** -text -whitespace
+
+benchmarks/results/h5-outer-coordinate-relaxation-20261025/** -text -whitespace
+
+benchmarks/results/h5-guarded-core-and-global-relaxation-20261025/** -text -whitespace
+
+benchmarks/results/h5-global-propagation-and-compound-proxy-20261025/** -text -whitespace
+
+benchmarks/results/h5-orientation-aliases-and-source-hints-20261025/** -text -whitespace
+
+benchmarks/results/h5-source-inventory-and-proxy-slot-coverage-20261025/** -text -whitespace
+
+benchmarks/results/h5-single-core-relocation-exclusion-20261025/** -text -whitespace
+
+benchmarks/results/h5-pair-core-relocation-and-outline-diagnosis-20261025/** -text -whitespace
+
+benchmarks/results/h5-original-outline-collision-regions-20261025/** -text -whitespace
+
+benchmarks/results/h5-strong-pair-relocation-exclusion-20261025/** -text -whitespace
+
+benchmarks/results/h5-conflict-owner-neighborhood-20261025/** -text -whitespace
+
+benchmarks/results/h5-circle-stock-neighborhood-20261025/** -text -whitespace
+
+benchmarks/results/h5-guarded-source-adjustment-20261025/** -text -whitespace
+
+benchmarks/results/h5-full-original-joint-20261025/** -text -whitespace
+
+benchmarks/results/h5-original-domain-conflicts-20261025/** -text -whitespace
+
+benchmarks/results/h5-convex-domain-conflicts-20261025/** -text -whitespace
+
+benchmarks/results/h5-cog-region-capacities-20261025/** -text -whitespace
+
+benchmarks/results/h5-full-cog-coordinates-20261025/** -text -whitespace
+
+benchmarks/results/h5-original-core-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-second-sheet-guided-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-cog-displacement-cells-20261025/** -text -whitespace
+
+benchmarks/results/h5-guarded-cell-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-six-cog-guided-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-all-original-cell-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-direct-original-search-20261025/** -text -whitespace
+
+benchmarks/results/h5-bounded-source-search-20261026/** -text -whitespace
+
+benchmarks/results/h5-fixed-six-completion-20261026/** -text -whitespace
+
+benchmarks/results/h5-single-cog-obstruction-20261026/** -text -whitespace
+
+benchmarks/results/h5-two-cog-source-focus-20261026/** -text -whitespace
+
+benchmarks/results/h5-first-sheet-cog-neighborhoods-20261026/** -text -whitespace
+
+benchmarks/results/h5-source-area-and-direction-sharing-20261026/** -text -whitespace
+
+benchmarks/results/h5-one-sided-conflict-propagation-20261026/** -text -whitespace
+
+benchmarks/results/h5-expanded-cog-neighborhood-20261026/** -text -whitespace
+
+benchmarks/results/h5-expanded-source-search-20261026/** -text -whitespace
+
+benchmarks/results/h5-projected-source-and-fresh-conflicts-20261026/** -text -whitespace
+
+benchmarks/results/h5-domain-selection-and-triple-certificate-20261026/** -text -whitespace
+
+benchmarks/results/h5-conditional-selection-and-partial64-20261026/** -text -whitespace
+
+benchmarks/results/h5-focused-partial-obstruction-20261026/** -text -whitespace
+
+benchmarks/results/h5-seven-part-obstruction-and-broader-source-20261026/** -text -whitespace
+
+benchmarks/results/h5-thirteen-part-selection-and-sheet-exclusion-20261026/** -text -whitespace
+
+benchmarks/results/h5-second-strip-capacity-and-insert-exchange-20261026/** -text -whitespace
+
+benchmarks/results/h5-eight-part-composition-and-orientations-20261026/** -text -whitespace
+
+benchmarks/results/h5-aligned-cog-capacity-and-cover-limit-20261026/** -text -whitespace
+
+benchmarks/results/h5-aligned-profile-family-exclusions-20261026/** -text -whitespace
+
+benchmarks/results/h5-mixed-cog-rotations-and-capacity-20261026/** -text -whitespace
+
+benchmarks/results/h5-two-phase-band-and-spacing-exclusions-20261026/** -text -whitespace
+
+benchmarks/results/h5-eight-phase-geometry-and-spacing-20261026/** -text -whitespace
+
+benchmarks/results/h5-compact-cog-bin-planes-20261026/** -text -whitespace
+
+benchmarks/results/h5-necessary-direction-and-rectangle-exclusion-20261026/** -text -whitespace
+
+benchmarks/results/h5-all-angle-continuous-composition-exclusion-20261026/** -text -whitespace
+
+benchmarks/results/h5-complete-composition-selection-and-support-20261026/** -text -whitespace
+
+benchmarks/results/h5-short-sheet-count-bound-and-original-eight-20261026/** -text -whitespace
+
+benchmarks/results/h5-exact-cog-coverage-and-two-insert-strip-20261026/** -text -whitespace
+
+benchmarks/results/h5-fourteen-cog-exclusion-and-twelve-part-strip-20261026/** -text -whitespace
+
+benchmarks/results/h5-full-circle-cog-spacing-and-fifteen-part-strip-20261026/** -text -whitespace
+
+benchmarks/results/h5-original-cog-pool-and-central-notch-core-20261026/** -text -whitespace
+
+benchmarks/results/h5-joint-source-graph-and-compact-domains-20261026/** -text -whitespace
+
+benchmarks/results/h5-compact-joint-model-and-nine-insert-core-20261026/** -text -whitespace
+
+benchmarks/results/h5-original-cog-phase-wheel-20261026/** -text -whitespace
+
+benchmarks/results/h5-staggered-frame-core-and-joint-contacts-20261026/** -text -whitespace
+
+benchmarks/results/h5-paired-strip-clearance-capacity-20261026/** -text -whitespace
+
+benchmarks/results/h5-clipped-capacity-and-short-strip-20261026/** -text -whitespace
+
+benchmarks/results/h5-paired-strip-joint-geometry-20261026/** -text -whitespace
+
+benchmarks/results/h5-mixed-rows-source-contacts-20261026/** -text -whitespace
+
+benchmarks/results/h5-global-short-frontier-and-eight-brackets-20261026/** -text -whitespace
+
+benchmarks/results/h5-source-sliding-and-guided-penalties-20261026/** -text -whitespace
+
+benchmarks/results/h5-retained64-allocation-source-search-20261026/** -text -whitespace
+
+benchmarks/results/h5-frame-blocks-source-cells-and-displacement-20261026/** -text -whitespace
+
+benchmarks/results/h5-full-stock-source-cell-feasibility-20261026/** -text -whitespace
+
+benchmarks/results/h5-lazy-source-cuts-and-constructed-seed-20261026/** -text -whitespace
+
+benchmarks/results/h5-cog-source-strips-and-timing-20261026/** -text -whitespace
+
+benchmarks/results/h5-source-capacity-profiles-20261026/** -text -whitespace
+
+benchmarks/results/h5-allocation-aware-geometry-20261026/** -text -whitespace
+
+benchmarks/results/h5-coupled-allocation-model-20261026/** -text -whitespace
+
+benchmarks/results/h5-retained64-proxy-witness-and-disk-proof-20261026/** -text -whitespace
+
+benchmarks/results/h5-mixed-octagon-separation-20261026/** -text -whitespace
+
+benchmarks/results/h5-fixed-noncog-cog-capacity-20261026/** -text -whitespace
+
+benchmarks/results/h5-retained49-source-guard-repair-20261026/** -text -whitespace
+
+benchmarks/results/h5-corrected49-flat-edge-20261026/** -text -whitespace
+
+benchmarks/results/ci-sparse-evidence-checkout-20261026/** -text -whitespace
+
+benchmarks/results/h5-cog-corner-support-20261026/** -text -whitespace
+
+benchmarks/results/h5-oblique-source-construction-20261028/** -text -whitespace
+
+benchmarks/results/h5-short-cog-transfer-20261028/** -text -whitespace
+
+benchmarks/results/h5-short13-necessary-20261028/** -text -whitespace
+
+benchmarks/results/h5-short13-source-band-20261028/** -text -whitespace
+
+benchmarks/results/h5-short13-x-exclusion-20261028/** -text -whitespace
+
+benchmarks/results/h5-oblique24-baseline-review-20261028/** -text -whitespace
+
+benchmarks/results/h5-short-count-x-screen-20261028/** -text -whitespace
+
+benchmarks/results/h5-short-stem-gap-exclusion-20261028/** -text -whitespace
+
+benchmarks/results/h5-seven-bracket-source-and-bound-20261028/** -text -whitespace
+
+benchmarks/results/h5-cog-topology-source-checks-20261028/** -text -whitespace
+
+benchmarks/results/h5-independent-source-placement-20261028/** -text -whitespace
+
+benchmarks/results/h5-source-capacity-and-core-height-20261028/** -text -whitespace
+
+benchmarks/results/h5-staggered-core-independent-placement-20261028/** -text -whitespace
+
+benchmarks/results/h5-mixed-core-height-and-section-bounds-20261028/** -text -whitespace
+
+benchmarks/results/h5-independent-cog-height-20261028/** -text -whitespace
+
+benchmarks/results/h5-continuous-cog-source-20261028/** -text -whitespace
+
+benchmarks/results/h5-feasible-cog-source-20261028/** -text -whitespace
+
+benchmarks/results/h5-cog-feature-source-20261028/** -text -whitespace
+
+benchmarks/results/h5-mixed25-outer-covers-20261028/** -text -whitespace
+
+benchmarks/results/h5-mixed25-lazy-source-20261028/** -text -whitespace
+
+benchmarks/results/h5-source-collision-generation-20261028/** -text -whitespace
+
+benchmarks/results/h5-rational-source-and-row-covers-20261028/** -text -whitespace
+
+benchmarks/results/h5-joint-sheet-and-union-covers-20261028/** -text -whitespace
+
+benchmarks/results/h5-union-cover-resolution-and-transfer-20261028/** -text -whitespace
+
+benchmarks/results/h5-transfer-and-hybrid-row-clearance-20261028/** -text -whitespace
+
+benchmarks/results/h5-bracket-source-regions-and-fixed-layout-bound-20261028/** -text -whitespace
+
+benchmarks/results/h5-movable-row-bracket-and-capacity-20261028/** -text -whitespace
+
+benchmarks/results/h5-row-bracket-capacity-and-domain-studies-20261028/** -text -whitespace
+
+benchmarks/results/h5-fixed-cog-rows-and-short-exchange-20261028/** -text -whitespace
+
+benchmarks/results/h5-short-exchange-continuous-bound-20261028/** -text -whitespace
+
+benchmarks/results/h5-fixed-ten-joint-cog-bound-20261029/** -text -whitespace
+
+benchmarks/results/h5-fixed-nine-triple-and-global-short-preflight-20261029/** -text -whitespace
+
+benchmarks/results/h5-global-short-core-searches-20261029/** -text -whitespace
+
+benchmarks/results/h5-short-strip-capacity-and-source-pair-20261029/** -text -whitespace
+
+benchmarks/results/h5-short-source-reference-exclusion-20261029/** -text -whitespace
+
+benchmarks/results/h5-short12-exclusion-and-seven-part-readback-20261029/** -text -whitespace
+
+benchmarks/results/h5-short11-source-readback-and-translation-cycle-20261029/** -text -whitespace
+
+benchmarks/results/h5-axis-choice-rejection-and-exact-source-partition-20261029/** -text -whitespace
+
+benchmarks/results/h5-complete-pair-separation-and-relative-region-searches-20261029/** -text -whitespace
+
+benchmarks/results/h5-source-valid-eleven-and-first-sheet-preparation-20261029/** -text -whitespace
+
+benchmarks/results/h5-first55-complete-and-reduced-construction-searches-20261029/** -text -whitespace
+
+benchmarks/results/h5-cog-site-mask-and-rigid-component-searches-20261029/** -text -whitespace
+
+benchmarks/results/h5-local-grid-construction-and-component-halfspaces-20261029/** -text -whitespace
+
+benchmarks/results/h5-finite-source-poses-and-equivalent-graph-reduction-20261029/** -text -whitespace
+
+benchmarks/results/h5-joint-component-count-capacities-20261029/** -text -whitespace
+
+benchmarks/results/h5-vectorized-capacities-and-canonical-component-search-20261029/** -text -whitespace
+
+benchmarks/results/h5-source-strip-capacities-and-restricted-component-search-20261029/** -text -whitespace
+
+benchmarks/results/h5-fine-band-capacities-and-spatial-diagnostics-20261029/** -text -whitespace
+
+benchmarks/results/h5-direct-capacities-component-factorization-and-shared-block-20261029/** -text -whitespace
+
+benchmarks/results/ci-python-runner-recovery-20261104/** -text -whitespace
+
+benchmarks/results/h5-continuous-small-block-exclusions-20261104/** -text -whitespace
+
+benchmarks/results/h5-block-pruned-global-call-20261104/** -text -whitespace
+
+benchmarks/results/h5-continuous-inserts-and-bracket-capacities-20261104/** -text -whitespace
+
+benchmarks/results/h5-direct-counts-and-relative-hull-capacities-20261104/** -text -whitespace
+
+benchmarks/results/h5-corner-channel-construction-20261104/** -text -whitespace
+
+benchmarks/results/h5-relative-projections-and-movable-packet-20261104/** -text -whitespace
+
+benchmarks/results/h5-translated-cog-packet-construction-20261104/** -text -whitespace
+
+benchmarks/results/h5-independent-cog-rows-and-expanded-domains-20261104/** -text -whitespace
+
+benchmarks/results/h5-expanded-joint-and-staged-row-constructions-20261104/** -text -whitespace
+
+benchmarks/results/h5-row-reductions-and-three-cog-allocation-20261104/** -text -whitespace
+
+benchmarks/results/h5-direct-short9-and-grouped-first57-20261104/** -text -whitespace
+
+benchmarks/results/h5-first57-necessary-capacities-20261104/** -text -whitespace
+
+benchmarks/results/h5-first57-full-stock-obstacles-20261104/** -text -whitespace
+
+benchmarks/results/h5-first57-edge-controls-and-companion-20261104/** -text -whitespace
+
+benchmarks/results/h5-shelf-and-edge-capacity-proofs-20261104/** -text -whitespace
+
+benchmarks/results/h5-single-edge-choice-construction-20261104/** -text -whitespace
+
+benchmarks/results/h5-broader-core-positive-construction-20261104/** -text -whitespace
+
+benchmarks/results/h5-source-polygons-and-joint-frontier-20261104/** -text -whitespace
+
+benchmarks/results/h5-mandatory-clique-exclusions-20261104/** -text -whitespace
+
+benchmarks/results/h5-full-frontier-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-frontier-insert-exclusions-20261106/** -text -whitespace
+
+benchmarks/results/h5-deferred-conflict-tree-20261106/** -text -whitespace
+
+benchmarks/results/h5-optional-bracket-trees-20261106/** -text -whitespace
+
+benchmarks/results/h5-joint-optional-trees-20261106/** -text -whitespace
+
+benchmarks/results/h5-union-augmented-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-source-cog-pruned-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-clearance-domain-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-clearance-pair-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-refined-cover-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-frontier-refined-proofs-20261106/** -text -whitespace
+
+benchmarks/results/h5-sat-certificate-pilot-20261107/** -text -whitespace
+
+benchmarks/results/h5-clique-sat-frontier-20261107/** -text -whitespace
+
+benchmarks/results/h5-polygon-clearance-proofs-20261107/** -text -whitespace
+
+benchmarks/results/h5-exact-circle-forest-20261107/** -text -whitespace
+
+benchmarks/results/h5-strip-capacity-models-20261107/** -text -whitespace
+
+benchmarks/results/h5-twelve-cog-row-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-twelve-cog-543-constructions-20261107/** -text -whitespace
+
+benchmarks/results/h5-independent-twelve-cog-preparation-20261107/** -text -whitespace
+
+benchmarks/results/h5-independent-cog-search-and-halfplanes-20261107/** -text -whitespace
+
+benchmarks/results/h5-cog-halfplane-search-and-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-cog-capacity-search-and-initial-model-v2-20261107/** -text -whitespace
+
+benchmarks/results/h5-staged-cog-candidate-and-projections-20261107/** -text -whitespace
+
+benchmarks/results/h5-cog-convex-repair-and-choice-proofs-20261107/** -text -whitespace
+
+benchmarks/results/h5-joint-region-and-continuous-repairs-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-mode-source-repair-20261107/** -text -whitespace
+
+benchmarks/results/h5-two-phase-geometry-and-angular-variations-20261107/** -text -whitespace
+
+benchmarks/results/h5-target-cog-repair-and-source-gradients-20261107/** -text -whitespace
+
+benchmarks/results/h5-direct-source-pose-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-direct-source-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-four-column-source-domains-20261107/** -text -whitespace
+
+benchmarks/results/h5-four-column-continuous-search-20261107/** -text -whitespace
+
+benchmarks/results/h5-fifteen-cog-continuous-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-six-bracket-continuous-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-hard-cell-continuous-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-joint-cell-vector-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-roof-contact-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-roof-continuous-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-roof-joint-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-movable-roof-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-six-upper-frames-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-mixed-rows-continuous-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-weighted-mixed-rows-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-cross-pair-boundary-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-weighted-joint-selection-20261107/** -text -whitespace
+
+benchmarks/results/h5-weighted-relocated-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-bracket-collision-depth-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-bracket-augmented-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-augmented-conditional-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-adaptive-augmented-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-best-admissible-augmented-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-current-mode-relocation-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-current-mode-relocation-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-two-center-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-two-center-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-selector-equivalence-20261107/** -text -whitespace
+
+benchmarks/results/h5-indexed-source-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-tiered-selector-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-tiered-source-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-shared-geometry-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-shared-source-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-screened-objective-preflight-20261107/** -text -whitespace
+
+benchmarks/results/h5-screened-source-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-bulk-contact-proof-and-guarded-pilot-20261107/** -text -whitespace
+
+benchmarks/results/h5-runtime-profile-and-four-row-source-20261107/** -text -whitespace
+
+benchmarks/results/h5-four-row-contact-phase-and-companion-spaces-20261107/** -text -whitespace
+
+benchmarks/results/h5-four-row-necessary-cover-exclusion-20261107/** -text -whitespace
+
+benchmarks/results/h5-six-unturned-frame-construction-20261107/** -text -whitespace
+
+benchmarks/results/h5-orientation-roof-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-coupled-roof-bound-and-cog-transfer-20261107/** -text -whitespace
+
+benchmarks/results/h5-roof-transfer-capacity-exclusions-20261107/** -text -whitespace
+
+benchmarks/results/h5-five-six-roof-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-one-three-transfer-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-cog-return-and-four-row-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-five-column-cog-pool-exclusions-20261107/** -text -whitespace
+
+benchmarks/results/h5-three-empty-cog-capacity-20261107/** -text -whitespace
+
+benchmarks/results/h5-free-angle-cog-capacity-20261108/** -text -whitespace
+
+benchmarks/results/h5-free-cog-complement-closure-20261108/** -text -whitespace
+
+benchmarks/results/h5-older-cog-center-bounds-20261108/** -text -whitespace
+
+benchmarks/results/h5-older-cog-family-closure-20261108/** -text -whitespace
+
+benchmarks/results/h5-fixed29-pointwise-capacity-20261108/** -text -whitespace
+
+benchmarks/results/h5-conditional-bracket-capacity-20261109/** -text -whitespace
+
+benchmarks/results/h5-reference-subdivision-20261109/** -text -whitespace
+
+benchmarks/results/h5-complete-reference-capacity-20261109/** -text -whitespace
+
+benchmarks/results/h5-possible-node-closure-20261109/** -text
+
+benchmarks/results/h5-closure-fixed-point-20261109/** -text
+
+benchmarks/results/h5-complete-insert-capacity-20261109/** -text
+
+benchmarks/results/h5-combined-fixed-point-20261109/** -text
+
+benchmarks/results/h5-pair-capacity-conflicts-20261109/** -text
+
+benchmarks/results/h5-direct-overlay-capacity-20261109/** -text
+
+benchmarks/results/h5-direct-restriction-fixed-point-20261109/** -text
+
+# The whole-sheet screen pins the preflight plan as originally written.
+benchmarks/results/h5-two-sheet-capacity-20261120/plan.json -text
+
+# GitHub's tag archives (and `git archive`) leave out the benchmark evidence,
+# which is several GB. Keep the datasets the core tests include, so a source
+# archive still builds and tests. Later lines override earlier ones.
+/benchmarks/** export-ignore
+/benchmarks/datasets -export-ignore
+/benchmarks/datasets/B -export-ignore
+/benchmarks/datasets/B/** -export-ignore

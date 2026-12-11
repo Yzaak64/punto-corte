@@ -1,0 +1,90 @@
+<section id="tab-configuracion" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Configuración de producción</h2>
+<button type="button" class="btn-secundario" onclick="cargarConfiguracion()">🔄 Recargar</button>
+</div>
+
+<div class="panel-config">
+<h3>Operaciones</h3>
+<p class="texto-suave"><b>Los colores se asignan en TraceDraw</b>, en el panel POS Láser › Asignar colores. Aquí solo se ven los que mandó el panel; el POS usa únicamente esos (también en los SVG que subas a mano). Aquí queda cómo se mide cada operación. Las marcas (taller, cliente, zona cortada) no van al láser.</p>
+<div id="cfg-colores-tracedraw" class="sugerencia-box" style="margin-bottom:10px;"></div>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Color(es) en TraceDraw</th><th>Operación</th><th>Nombre</th><th>Qué se mide</th><th>Separa material</th><th>Quitar al exportar</th><th>Activo</th></tr></thead>
+<tbody id="cfg-colores"></tbody>
+</table>
+</div>
+<button type="button" class="btn-verde btn-sm" id="btn-guardar-colores">Guardar colores</button>
+</div>
+
+<div class="panel-config">
+<h3>Máquinas</h3>
+<p class="texto-suave">Se elige al cerrar cada corte. Los nombres no se repiten (aunque cambien mayúsculas o espacios).</p>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Nombre</th><th>Tipo</th><th>Notas</th><th>Activa</th><th></th></tr></thead>
+<tbody id="lista-maquinas"></tbody>
+</table>
+</div>
+<form id="form-maquina" class="fila-form" data-solo-roles="admin">
+<div><label for="maq-nombre">Nombre *</label><input id="maq-nombre" required placeholder="Ej. CO2 grande, MOPA 30W" /></div>
+<div><label for="maq-tipo">Tipo</label><select id="maq-tipo"></select></div>
+<div><label for="maq-notas">Notas</label><input id="maq-notas" placeholder="Potencia, cama, etc." /></div>
+<div><label>&nbsp;</label><button type="submit" class="btn-verde">➕ Agregar máquina</button></div>
+</form>
+</div>
+
+<div class="panel-config">
+<h3>Celular (Android)</h3>
+<div id="cfg-celular" class="texto-suave">Cargando…</div>
+</div>
+
+<div class="panel-config">
+<h3>Ticket impreso</h3>
+<p class="texto-suave">El logo sale arriba del ticket impreso (en negro sobre hoja blanca). Mejor PNG con fondo transparente.</p>
+<div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+<div id="cfg-logo-vista" class="cfg-logo-vista"><span class="texto-suave">Sin logo</span></div>
+<label class="btn-secundario btn-sm" style="cursor:pointer;">⬆ Subir logo<input type="file" id="cfg-logo-archivo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden /></label>
+<button type="button" class="btn-rojo btn-sm" id="btn-quitar-logo">Quitar logo</button>
+</div>
+</div>
+
+<div class="panel-config">
+<h3>Valores generales</h3>
+<p class="texto-suave">Se usan cuando el material no tiene su propio valor.</p>
+<div id="cfg-generales" class="fila-form"></div>
+<button type="button" class="btn-verde btn-sm" id="btn-guardar-generales">Guardar valores</button>
+</div>
+
+<div class="panel-config">
+<h3>Tarifas por operación</h3>
+<p class="texto-suave">Precio por cm de línea (corte, marcado) o por cm² (grabado). «General» aplica a materiales sin tarifa propia. Los minutos estiman el tiempo de máquina.</p>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Material</th><th>Operación</th><th>Precio por unidad ($)</th><th>Minutos por unidad</th><th></th></tr></thead>
+<tbody id="cfg-tarifas"></tbody>
+</table>
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" class="btn-secundario btn-sm" id="btn-agregar-tarifa">➕ Agregar tarifa</button>
+<button type="button" class="btn-verde btn-sm" id="btn-guardar-tarifas">Guardar tarifas</button>
+</div>
+</div>
+
+<div class="panel-config">
+<h3>Calidades de grabado</h3>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Clave</th><th>Nombre</th><th>Multiplicador</th></tr></thead>
+<tbody id="cfg-calidades"></tbody>
+</table>
+</div>
+<button type="button" class="btn-verde btn-sm" id="btn-guardar-calidades">Guardar calidades</button>
+</div>
+
+<div class="panel-config">
+<h3>Ajuste de tarifas con tiempos reales</h3>
+<p class="texto-suave">Compara el tiempo estimado contra el que anotas al cerrar cada corte.</p>
+<div id="cfg-sugerencias"></div>
+</div>
+</section>

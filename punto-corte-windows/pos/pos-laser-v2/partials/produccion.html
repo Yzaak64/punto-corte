@@ -1,0 +1,77 @@
+<!-- Diseños, cotización y acomodo de un ticket -->
+<div id="modal-disenos" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-disenos">
+<div class="modal-contenido">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-disenos">Diseños del ticket</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-disenos')">✖</button>
+</div>
+
+<p class="texto-suave" style="margin-top:0;">Cada material del ticket ya tiene su lugar. Ponle el SVG (ya acomodado en TraceDraw) solo a los que lo necesiten para calcular el costo. Si subes otro, reemplaza al anterior.</p>
+<div id="cot-materiales" class="lista-materiales-costo"></div>
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+<button type="button" class="btn-secundario btn-sm" id="btn-cotizar">💲 Calcular todos</button>
+</div>
+<div id="cot-resultado" class="sugerencia-box oculto"></div>
+</div>
+</div>
+
+<!-- Placas y retazos de un material -->
+<div id="modal-placas" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-placas">
+<div class="modal-contenido">
+<div class="modal-cabecera">
+<h3 id="titulo-modal-placas">Placas y pedacería</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-placas')">✖</button>
+</div>
+<p class="texto-suave">Amarillo: ya cortado. Azul: grabado. Cada retazo guarda su forma real; el acomodo los usa antes que una placa nueva.</p>
+<div id="placas-resumen" class="sugerencia-box"></div>
+<div class="fila-form" style="margin:8px 0;">
+<div>
+<label for="placas-filtro">Mostrar</label>
+<select id="placas-filtro" onchange="refrescarPlacas()">
+<option value="activas">Disponibles y apartadas</option>
+<option value="disponible">Solo disponibles</option>
+<option value="reservada">Solo apartadas</option>
+<option value="merma">En merma</option>
+<option value="baja">Dadas de baja</option>
+<option value="agotada">Agotadas</option>
+<option value="todas">Todas</option>
+</select>
+</div>
+</div>
+<div id="placas-lista" class="galeria-placas"></div>
+<div id="placas-historial" class="oculto"></div>
+<details style="margin-top:12px;">
+<summary>Agregar un retazo o placa a mano</summary>
+<form id="form-placa-manual" class="fila-form" style="margin-top:8px;">
+<div>
+<label for="placa-tipo">Tipo</label>
+<select id="placa-tipo"><option value="retazo">Retazo</option><option value="placa">Placa de otra medida</option></select>
+</div>
+<div>
+<label for="placa-ancho">Ancho (cm)</label>
+<input type="number" id="placa-ancho" min="0.1" step="0.1" required />
+</div>
+<div>
+<label for="placa-alto">Alto (cm)</label>
+<input type="number" id="placa-alto" min="0.1" step="0.1" required />
+</div>
+<div style="align-self:end;">
+<button type="submit" class="btn-verde btn-sm">Agregar</button>
+</div>
+</form>
+</details>
+</div>
+</div>
+
+<!-- Bandeja de TraceDraw -->
+<aside id="panel-bandeja" class="panel-flotante oculto">
+<div class="panel-flotante-cabecera">
+<h3>Bandeja de TraceDraw</h3>
+<div style="display:flex; gap:8px;">
+<button type="button" class="btn-secundario btn-sm" onclick="cargarBandeja()">🔄</button>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('panel-bandeja')">✖</button>
+</div>
+</div>
+<p class="texto-suave" style="margin:0 0 8px;">Lo que exportan los scripts «Guardar tentativo» y «Acomodar».</p>
+<ul id="lista-bandeja" class="lista-simple"><li>Sin archivos nuevos.</li></ul>
+</aside>

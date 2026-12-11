@@ -1,0 +1,87 @@
+<!-- Usuarios y roles (solo admin) -->
+<section id="tab-usuarios" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Usuarios y roles</h2>
+<button type="button" class="btn-secundario" onclick="cargarUsuarios()">🔄 Recargar</button>
+</div>
+<p class="texto-suave">Un usuario puede tener varios roles (por ejemplo Vendedor y Diseñador): ve la suma de lo que permite cada uno. Los cambios aplican de inmediato, también en los equipos que trabajan sin conexión en cuanto se conectan.</p>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Nombre</th><th>Correo</th><th>Roles</th><th>Activo</th><th>Acciones</th></tr></thead>
+<tbody id="lista-usuarios"></tbody>
+</table>
+</div>
+<div class="panel-config">
+<h3>Nuevo usuario</h3>
+<form id="form-nuevo-usuario" class="fila-form">
+<div><label for="nu-nombre">Nombre</label><input id="nu-nombre" required /></div>
+<div><label for="nu-email">Correo</label><input id="nu-email" type="email" required /></div>
+<div><label for="nu-password">Contraseña (mín. 6)</label><input id="nu-password" type="text" minlength="6" required /></div>
+<div><label>Roles</label><div id="nu-roles" class="grupo-roles"></div></div>
+<div><label>&nbsp;</label><button type="submit" class="btn-verde">➕ Crear usuario</button></div>
+</form>
+<small class="texto-suave">Admin: todo. Vendedor: tickets, inventario, materiales, proveedores y compras. Diseñador / Operador: solo los tickets donde aparece su nombre.</small>
+</div>
+</section>
+
+<!-- Bitácora y conflictos -->
+<section id="tab-bitacora" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Bitácora y conflictos</h2>
+<button type="button" class="btn-secundario" onclick="cargarBitacora()">🔄 Recargar</button>
+</div>
+
+<div class="panel-config" id="panel-conflictos">
+<h3>⚠️ Conflictos por revisar</h3>
+<p class="texto-suave">Pasan cuando alguien cambió sin conexión un dato que otra persona ya había cambiado. Mientras tanto se queda el valor del servidor; elige cuál vale.</p>
+<div id="lista-conflictos"></div>
+</div>
+
+<div class="panel-config" data-solo-roles="admin">
+<h3>Bitácora de cambios</h3>
+<div class="fila-form">
+<div><label for="bit-usuario">Usuario</label><select id="bit-usuario"><option value="">Todos</option></select></div>
+<div><label for="bit-tabla">Apartado</label><select id="bit-tabla"><option value="">Todos</option></select></div>
+<div><label for="bit-desde">Desde</label><input type="date" id="bit-desde" /></div>
+<div><label for="bit-hasta">Hasta</label><input type="date" id="bit-hasta" /></div>
+<div><label for="bit-origen">Origen</label>
+<select id="bit-origen"><option value="">Todos</option><option value="en_linea">En línea</option><option value="sin_conexion">Sin conexión</option><option value="sistema">Sistema</option></select></div>
+<div><label for="bit-registro">Registro (id)</label><input id="bit-registro" placeholder="Ej. 12" /></div>
+</div>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Cuándo se hizo</th><th>Usuario</th><th>Apartado</th><th>Registro</th><th>Acción</th><th>Qué cambió</th></tr></thead>
+<tbody id="lista-bitacora"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Respaldos (solo admin) -->
+<section id="tab-respaldos" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Respaldos</h2>
+<div style="display:flex; gap:8px;">
+<button type="button" class="btn-verde" id="btn-respaldar-ahora">💾 Respaldar ahora</button>
+<button type="button" class="btn-secundario" onclick="cargarRespaldos()">🔄 Recargar</button>
+</div>
+</div>
+<div id="estado-respaldos" class="panel-config"></div>
+<div class="panel-config">
+<h3>Cómo se respalda</h3>
+<ul class="texto-suave">
+<li><strong>Diario</strong> cada noche a las 23:30 (si la PC estaba apagada, al encenderla): se guardan 7.</li>
+<li><strong>Semanal</strong> los domingos: 5 · <strong>Mensual</strong> el día 1: 12 · <strong>Anual</strong> el 1 de enero: todos.</li>
+<li><strong>Antes de actualizar</strong> y <strong>antes de restaurar</strong>: se hacen solos.</li>
+<li>Cada respaldo se comprueba restaurándolo en una base de prueba. Si falla, aparece una alerta.</li>
+<li>Las imágenes y diseños (carpeta archivos) se copian cada noche de forma incremental.</li>
+<li><strong>Copia fuera de la PC:</strong> crea una carpeta llamada <code>punto-corte-respaldos</code> en una memoria USB o disco externo. Cada vez que la conectes se copian ahí los respaldos.</li>
+</ul>
+</div>
+<div class="tabla-contenedor">
+<table>
+<thead><tr><th>Fecha</th><th>Tipo</th><th>Tamaño</th><th>Acción</th></tr></thead>
+<tbody id="lista-respaldos"></tbody>
+</table>
+</div>
+</section>

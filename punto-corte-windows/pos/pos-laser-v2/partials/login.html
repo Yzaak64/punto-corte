@@ -1,0 +1,54 @@
+<section id="vista-login" class="login-contenedor">
+<div class="login-tarjeta">
+<h1>POS Láser v2</h1>
+<p class="texto-suave">Gestión de pedidos, corte láser, materiales y balance</p>
+
+<div class="campo">
+<label for="login-server-url">URL del servidor / API (Tailscale o red local)</label>
+<div style="display:flex; gap:8px;">
+<input
+type="url"
+id="login-server-url"
+placeholder="http://100.x.x.x:3000/api"
+autocomplete="url"
+/>
+<button type="button" id="btn-guardar-server" class="btn-secundario btn-sm">
+Probar / Guardar
+</button>
+</div>
+<small id="server-status" class="texto-suave"></small>
+</div>
+
+<form id="form-login">
+<div class="campo">
+<label for="login-email">Correo o usuario</label>
+<input
+type="text"
+id="login-email"
+name="email"
+placeholder="usuario@taller.local"
+required
+autocomplete="username"
+/>
+</div>
+
+<div class="campo">
+<label for="login-password">Contraseña</label>
+<input
+type="password"
+id="login-password"
+name="password"
+placeholder="••••••••"
+required
+autocomplete="current-password"
+/>
+</div>
+
+<p id="login-error" class="texto-error"></p>
+
+<button type="submit" class="btn-primario" style="width:100%;">
+Iniciar sesión
+</button>
+</form>
+</div>
+</section>

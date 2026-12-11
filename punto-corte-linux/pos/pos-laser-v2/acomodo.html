@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Acomodo — POS Láser v2</title>
+<link rel="stylesheet" href="css/variables.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/acomodo.css" />
+</head>
+<body>
+<header class="acomodo-cabecera">
+  <div>
+    <a href="index.html" class="btn-secundario btn-sm">← Volver al POS</a>
+    <strong id="acomodo-titulo">Acomodo</strong>
+    <span id="acomodo-estado" class="badge"></span>
+  </div>
+  <div id="acomodo-acciones" class="acomodo-acciones"></div>
+</header>
+
+<main class="acomodo-main">
+  <section class="acomodo-lienzos" id="acomodo-lienzos" aria-live="polite">
+    <p class="texto-suave">Cargando…</p>
+  </section>
+
+  <aside class="acomodo-panel">
+    <div id="acomodo-resumen" class="panel-caja"></div>
+    <div id="acomodo-mensajes" class="panel-caja"></div>
+    <div class="panel-caja">
+      <h3>Cómo corregir</h3>
+      <ul class="lista-ayuda">
+        <li>En rojo: piezas que se enciman, salen del material o no respetan el margen interior o la separación.</li>
+        <li><strong>🪄 Ajustar con Nestbolt</strong> las reacomoda en la misma placa respetando margen y separación.</li>
+        <li>O corrige en TraceDraw y vuelve a mandarlo con el script «POS · Acomodar» (cancela este acomodo primero).</li>
+      </ul>
+      <div class="leyenda">
+        <span><i class="muestra amarillo"></i> Ya cortado (no usar)</span>
+        <span><i class="muestra grabado"></i> Zona grabada</span>
+        <span><i class="muestra cian"></i> Se queda en el taller</span>
+        <span><i class="muestra naranja"></i> Pedacería al cerrar</span>
+        <span><i class="muestra gris"></i> Merma</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/acomodo.js"></script>
+</body>
+</html>
