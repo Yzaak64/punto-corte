@@ -20,4 +20,5 @@ robocopy $nuevo $RAIZ /E /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 Get-ChildItem $RAIZ -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 Bien "Actualizado. Encendiendo…"
-& (Join-Path $PSScriptRoot 'abrir.ps1')
+# El al-actualizar.ps1 que acaba de llegar (el de la versión nueva).
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'al-actualizar.ps1')

@@ -1,0 +1,5 @@
+﻿# Archivos de versiones anteriores que se borran al actualizar (rutas desde la carpeta del POS).
+# Nunca pongas aquí datos: base-datos\datos, archivos, respaldos, .env, *.conf, clave.txt.
+tracedraw-scripts\panel\ver-ajuste.ps1
+tracedraw-scripts\panel\ver-ajuste.cmd
+tracedraw-scripts\panel\ver-ajuste.sh

@@ -19,6 +19,8 @@ Unicode true
 Name "Punto de corte ${VERSION}"
 OutFile "${SALIDA}"
 InstallDir "C:\PuntoCorte"
+; Al actualizar, la misma carpeta donde ya estaba.
+InstallDirRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PuntoCorte" "InstallLocation"
 ; Sin administrador: los archivos quedan a nombre de tu usuario (lo necesita la base de datos).
 ; Lo que sí necesita administrador (firewall, carpeta compartida) lo pide la configuración.
 RequestExecutionLevel user
@@ -63,6 +65,14 @@ Section "Punto de corte" SecPrincipal
     StrCpy $YaConfigurado "1"
   ${EndIf}
   File /r "${ORIGEN}\*.*"
+  ; Versión instalada (la lee el POS y sirve para saber de qué versión se actualiza).
+  FileOpen $0 "$INSTDIR\version.txt" w
+  FileWrite $0 "${VERSION}"
+  FileClose $0
+  ${If} $YaConfigurado == "1"
+    DetailPrint "Revisando que nada choque con esta versión…"
+    nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\windows\al-actualizar.ps1" -SinAbrir'
+  ${EndIf}
   ; Desinstalador y registro en «Aplicaciones instaladas» (solo para este usuario).
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PuntoCorte" "DisplayName" "Punto de corte"
@@ -76,7 +86,7 @@ SectionEnd
 
 Function Terminar
   ${If} $YaConfigurado == "1"
-    ; Actualización: solo se vuelve a abrir (la vigilancia enciende el servidor).
+    ; Actualización (ya se revisó en la sección): se vuelve a abrir; la base aplica sus cambios al encender.
     Exec 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\windows\abrir.ps1"'
   ${Else}
     ; Primera vez: la configuración guiada en su ventana.
@@ -103,6 +113,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR\base-datos\windows"
   Delete "$INSTDIR\*.cmd"
   Delete "$INSTDIR\LEEME.md"
+  Delete "$INSTDIR\version.txt"
   ; Datos: solo si lo pides (por defecto se quedan, por si vuelves a instalar).
   MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "¿Borrar también TUS DATOS de esta computadora?$\r$\n(base de datos, archivos de los tickets, respaldos y configuración)$\r$\n$\r$\nNo = se quedan en $INSTDIR por si vuelves a instalar." IDNO conservar
     RMDir /r "$INSTDIR\base-datos"

@@ -18,7 +18,16 @@ Doble clic en **Instalar.cmd**. Si Windows dice «Windows protegió tu PC»: *M�
 - **Abrir:** *Punto de corte* (menú Inicio o escritorio), en su propia ventana de Edge.
 - **Cambiar de servidor:** *Punto de corte - Elegir servidor* (menú Inicio) o **Elegir servidor.cmd**.
 - **Traer los datos de otro servidor:** **Traer datos.cmd** (pide un administrador del POS de allá).
-- **Apagar:** **Detener.cmd**. **Actualizar:** descarga el zip nuevo a Descargas y **Actualizar.cmd**.
+- **Apagar:** **Detener.cmd**.
+- **Actualizar:** abre el `PuntoCorte-Setup-X.Y.Z.exe` nuevo (de GitHub › Releases): se instala en la
+  misma carpeta, apaga el POS, cambia los programas y lo vuelve a abrir; tus datos no se tocan y la base
+  aplica sola los cambios de la versión nueva (con un respaldo antes). Sin el instalador: descarga el zip
+  nuevo a Descargas y **Actualizar.cmd**.
+- **Otra copia del POS en la computadora** (por ejemplo una instalación vieja en Descargas): al instalar,
+  actualizar o encender, si está encendida se apaga sola y se le quita el arranque automático, para que
+  no choque con esta (mismo puerto de la base, 5433, y del POS, 3000). Al instalar desde cero, si esa
+  copia tiene datos, pregunta si quieres traerlos. Si el puerto 5433 lo usa otro programa, la base se
+  cambia sola al siguiente libre (queda en `base-datos\puerto.txt`).
 - En el servidor, POS › **Configuración › Celular** dice la dirección para el teléfono y las otras
   computadoras, y los datos de la carpeta compartida (`\\100.x.x.x\PuntoCorte`, usuario `puntocorte`).
 - El servidor está encendido mientras su sesión de Windows esté iniciada.

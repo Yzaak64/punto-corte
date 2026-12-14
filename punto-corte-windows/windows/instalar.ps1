@@ -26,6 +26,50 @@ if ($RAIZ -like "$env:USERPROFILE\Downloads*" -or $RAIZ -like "$env:USERPROFILE\
 }
 # Los archivos que vienen de internet quedan marcados; se desmarcan para que Windows no los bloquee.
 Get-ChildItem $RAIZ -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
+# Otra copia del POS (por ejemplo una instalación vieja en Descargas) encendida choca con esta:
+# mismo puerto de la base y del POS. Se apaga y se le quita el arranque automático.
+$script:OTRAS = @(Apagar-OtrasCopias)
+
+# Copias del POS en otras carpetas que tienen base de datos (encendidas o no).
+function Buscar-CopiasConDatos {
+    $r = @{}
+    foreach ($c in $script:OTRAS) { $r[$c] = 1 }
+    $lugares = @(@('Downloads', 'Descargas', 'Desktop', 'Escritorio', 'Documents', 'Documentos') |
+        ForEach-Object { Join-Path $env:USERPROFILE $_ } | Where-Object { Test-Path $_ })
+    $lugares += @(@('C:\PuntoCorte', 'C:\punto-corte-v2') | Where-Object { Test-Path $_ })
+    foreach ($l in $lugares) {
+        Get-ChildItem $l -Recurse -Depth 5 -Filter 'PG_VERSION' -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Directory.Name -eq 'datos' -and $_.Directory.Parent.Name -eq 'base-datos' } |
+            ForEach-Object { $r[$_.Directory.Parent.Parent.FullName] = 1 }
+    }
+    return @($r.Keys | Where-Object {
+        -not $_.Equals($RAIZ, [StringComparison]::OrdinalIgnoreCase) -and
+        (Test-Path (Join-Path $_ 'base-datos\datos\PG_VERSION')) -and
+        (Test-Path (Join-Path $_ 'base-datos\clave.txt'))
+    })
+}
+
+# Trae a esta carpeta la base de datos, los archivos y la configuración de otra copia (apagada).
+function Importar-Copia([string]$otra) {
+    $ob = Join-Path $otra 'base-datos'
+    $ctl = Join-Path $ob 'pgsql\bin\pg_ctl.exe'
+    if ((Test-Path $ctl) -and (Test-Path (Join-Path $ob 'datos\postmaster.pid'))) { & $ctl -D (Join-Path $ob 'datos') -m fast -w -t 30 stop *> $null }
+    Write-Host "• Copiando la base de datos y los archivos (puede tardar)…"
+    robocopy (Join-Path $ob 'datos') $BD_DATOS /E /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
+    Remove-Item (Join-Path $BD_DATOS 'postmaster.pid') -Force -ErrorAction SilentlyContinue
+    Copy-Item (Join-Path $ob 'clave.txt') (Join-Path $BD_DIR 'clave.txt') -Force
+    foreach ($f in @('version-esquema.txt')) {
+        if (Test-Path (Join-Path $ob $f)) { Copy-Item (Join-Path $ob $f) (Join-Path $BD_DIR $f) -Force }
+    }
+    if (Test-Path (Join-Path $ob 'respaldos')) { robocopy (Join-Path $ob 'respaldos') (Join-Path $BD_DIR 'respaldos') /E /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null }
+    if (Test-Path (Join-Path $otra 'archivos')) { robocopy (Join-Path $otra 'archivos') $ARCHIVOS /E /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null }
+    # La clave de las sesiones (así nadie tiene que volver a entrar); las rutas las reescribe Escribir-Env.
+    $env_ = Join-Path $otra 'pos\servidor\.env'
+    if ((Test-Path $env_) -and -not (Test-Path $ENV_FILE)) { Copy-Item $env_ $ENV_FILE -Force }
+    # La base copiada usa el puerto de esta instalación.
+    Cambiar-PuertoBd $BD_PUERTO
+    Bien "Datos traídos de $otra (la copia vieja se queda como estaba; bórrala cuando confirmes que todo está)."
+}
 
 # ------------------------------------------------------------------ 1. Tailscale
 Titulo "1/4 Tailscale (teléfono y otras computadoras)"
@@ -106,8 +150,28 @@ if ($papel -eq 'servidor') {
         Start-Process $vc -ArgumentList '/install', '/quiet', '/norestart' -Verb RunAs -Wait
     }
 
-    # Administrador del POS (solo en una base nueva y si no se traen datos).
+    # ¿Una copia vieja del POS en esta computadora con datos? Se pueden traer en lugar de empezar de cero.
     $nueva = -not (Test-Path (Join-Path $BD_DATOS 'PG_VERSION'))
+    if ($nueva -and -not $traer) {
+        $mayor = ''
+        $v = (& (Join-Path $PG_BIN 'postgres.exe') --version 2>$null) -join ' '
+        if ($v -match '(\d+)\.') { $mayor = $Matches[1] }
+        foreach ($otra in (Buscar-CopiasConDatos)) {
+            $suya = (Get-Content (Join-Path $otra 'base-datos\datos\PG_VERSION') -Raw).Trim()
+            Write-Host ""
+            Write-Host "Encontré otra copia de Punto de corte con base de datos en: $otra"
+            if ($mayor -and $suya -ne $mayor) {
+                Aviso "Es de otra versión de PostgreSQL ($suya; esta usa $mayor): no se puede copiar directo. Usa «Traer datos» con esa copia encendida."
+                continue
+            }
+            if (Pregunta "¿Usar sus datos aquí (tickets, usuarios, archivos)? Si dices que no, se empieza de cero" $true) {
+                Importar-Copia $otra
+                $nueva = $false
+                break
+            }
+        }
+    }
+    # Administrador del POS (solo en una base nueva y si no se traen datos).
     if ($nueva -and -not $traer) {
         Write-Host "Cuenta del administrador del POS (con ella entras la primera vez):"
         $env:POS_ADMIN_NOMBRE = Read-Host "  Nombre"

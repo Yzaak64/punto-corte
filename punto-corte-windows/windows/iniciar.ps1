@@ -7,6 +7,7 @@ param([switch]$Vigilar)
 
 function Encender-Servidor {
     if (Servidor-Corriendo) { return }
+    if (-not (Asegurar-PuertoPos)) { return }
     $log = Join-Path $SERV 'servidor.log'
     if ((Test-Path $log) -and ((Get-Item $log).Length -gt 5MB)) { Move-Item $log "$log.anterior" -Force }
     # Por medio de cmd con la salida a un archivo: el servidor nunca escribe a una ventana cerrada.
@@ -41,6 +42,8 @@ function Toca-Respaldo {
     return ((Get-Date).Hour -ge 23 -or ((Get-Date) - $ultimo.LastWriteTime).TotalHours -gt 30)
 }
 
+# Una copia vieja del POS en otra carpeta encendida (o que se enciende sola) choca con esta.
+Apagar-OtrasCopias | Out-Null
 Preparar-Bd
 Escribir-Env
 Encender-Servidor
@@ -60,7 +63,15 @@ $ipVista = Ip-Tailscale
 while ($true) {
     Start-Sleep -Seconds 30
     try {
-        if (-not (Bd-Corriendo)) { Encender-Bd }
+        if (-not (Bd-Corriendo)) {
+            $antes = $BD_PUERTO
+            Encender-Bd
+            if ($BD_PUERTO -ne $antes) {
+                # La base cambió de puerto: el servidor se reinicia con la dirección nueva.
+                Escribir-Env
+                Get-Process server -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $SERVER_EXE } | Stop-Process -Force -ErrorAction SilentlyContinue
+            }
+        }
         $ip = Ip-Tailscale
         if ($ip -ne $ipVista) {
             # Tailscale se encendió o cambió: el .env lleva la IP nueva (el servidor la detecta solo).
