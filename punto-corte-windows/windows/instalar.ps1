@@ -264,6 +264,11 @@ $programas = [Environment]::GetFolderPath('Programs')
 Acceso (Join-Path $programas 'Punto de corte.lnk') 'abrir.ps1'
 Acceso (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Punto de corte.lnk') 'abrir.ps1'
 Acceso (Join-Path $programas 'Punto de corte - Elegir servidor.lnk') 'elegir-servidor.ps1' '' $false
+if ($papel -eq 'servidor') {
+    Acceso (Join-Path $programas 'Punto de corte - Cambiar contraseña.lnk') 'cambiar-clave.ps1' '' $false
+} else {
+    Remove-Item (Join-Path $programas 'Punto de corte - Cambiar contraseña.lnk') -ErrorAction SilentlyContinue
+}
 if ($arranque) {
     Acceso $inicio 'iniciar.ps1' '-Vigilar'
     Bien "Se enciende solo al iniciar sesión en Windows"
@@ -287,7 +292,13 @@ if ($papel -eq 'cliente') {
     exit 0
 }
 $pa = Join-Path $BD_DIR 'primer-acceso.txt'
-if (Test-Path $pa) { Get-Content $pa | ForEach-Object { "  $_" }; Write-Host "  (Cámbiala en el POS: Usuarios.)" }
+if (Test-Path $pa) {
+    Get-Content $pa | ForEach-Object { "  $_" }; Write-Host "  (Cámbiala en el POS: Usuarios.)"
+} elseif ($env:POS_ADMIN_CORREO) {
+    Write-Host "Entra al POS con: $($env:POS_ADMIN_CORREO) y la contraseña que escribiste."
+}
+Write-Host "La pantalla de inicio de sesión del POS muestra siempre la dirección para las demás computadoras y"
+Write-Host "el teléfono, y (en esta computadora) los usuarios. ¿Contraseña olvidada? «Punto de corte - Cambiar contraseña»."
 $puerto = Puerto-Pos
 $ip = Ip-Tailscale
 if ($ip) {

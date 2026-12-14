@@ -111,6 +111,82 @@ function mostrarVistaLogin() {
   document.getElementById("vista-principal")?.classList.add("oculto");
   const inputUrl = document.getElementById("login-server-url");
   if (inputUrl && !inputUrl.value) inputUrl.value = API_URL;
+  const correo = document.getElementById("login-email");
+  const ultimo = localStorage.getItem("pos_ultimo_correo");
+  if (correo && !correo.value && ultimo) correo.value = ultimo;
+  mostrarDatosAcceso();
+}
+
+// Cuadro de la pantalla de inicio de sesión con lo necesario para entrar: la dirección del POS
+// para las otras computadoras y el teléfono y, en la computadora servidor, los usuarios (al
+// tocar uno se pone su correo). Las contraseñas nunca se muestran.
+async function mostrarDatosAcceso() {
+  const caja = document.getElementById("login-acceso");
+  const olvido = document.getElementById("login-olvido");
+  if (!caja) return;
+  const esc = typeof escaparHtml === "function" ? escaparHtml : (s) => String(s);
+  let d;
+  try {
+    const res = await fetch(API_URL + "/acceso", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    d = await res.json();
+  } catch (_) {
+    caja.classList.add("oculto");
+    olvido?.classList.add("oculto");
+    return;
+  }
+  let html = "";
+  if (d.direccion) {
+    const url = d.direccion + "/app/";
+    html += '<p class="acceso-titulo">Dirección del POS (otras computadoras y el teléfono, con Tailscale activo):</p>';
+    html += '<div class="acceso-direccion"><code id="acceso-url">' + esc(url) + "</code>";
+    html += '<button type="button" class="btn-secundario btn-sm" id="btn-copiar-acceso">Copiar</button></div>';
+    html += '<p class="acceso-titulo" style="margin-top:6px">En la app del teléfono escribe: <code>' + esc(d.direccion) + "</code></p>";
+  } else if (d.esta_computadora) {
+    html += '<p class="acceso-titulo">Tailscale no está conectado en esta computadora: por ahora el POS solo se abre aquí. Al conectarlo aparece aquí la dirección para las demás.</p>';
+  }
+  const usuarios = Array.isArray(d.usuarios) ? d.usuarios : [];
+  if (usuarios.length) {
+    if (html) html += '<div class="acceso-separador"></div>';
+    html += '<p class="acceso-titulo">Usuarios de este POS (toca uno para poner su correo):</p><ul>';
+    usuarios.forEach((u) => {
+      const rol = u.rol === "admin" ? "administrador" : u.rol;
+      html += '<li><button type="button" class="acceso-usuario" data-correo="' + esc(u.correo) + '">' +
+        "<strong>" + esc(u.nombre || u.correo) + "</strong> · " + esc(u.correo) + ' <span class="texto-suave">(' + esc(rol) + ")</span></button></li>";
+    });
+    html += "</ul>";
+  }
+  caja.innerHTML = html;
+  caja.classList.toggle("oculto", !html);
+  document.getElementById("btn-copiar-acceso")?.addEventListener("click", async (ev) => {
+    const texto = document.getElementById("acceso-url")?.textContent || "";
+    try {
+      await navigator.clipboard.writeText(texto);
+      ev.target.textContent = "Copiada";
+    } catch (_) {
+      ev.target.textContent = "Selecciónala y cópiala";
+    }
+  });
+  caja.querySelectorAll(".acceso-usuario").forEach((b) =>
+    b.addEventListener("click", () => {
+      const correo = document.getElementById("login-email");
+      if (correo) correo.value = b.dataset.correo || "";
+      document.getElementById("login-password")?.focus();
+    })
+  );
+  // Correo por defecto: el último que entró en este equipo; si nunca, en el servidor, el primer administrador.
+  const correo = document.getElementById("login-email");
+  if (correo && !correo.value && usuarios.length) correo.value = usuarios[0].correo;
+  if (olvido) {
+    if (d.esta_computadora) {
+      olvido.textContent = d.windows
+        ? "¿No recuerdas la contraseña? En esta computadora abre «Punto de corte - Cambiar contraseña» (menú Inicio) o «Cambiar clave.cmd» en la carpeta del POS."
+        : "¿No recuerdas la contraseña? En esta computadora, en una terminal dentro de la carpeta del POS: fish base-datos/cambiar-clave.fish tu@correo ClaveNueva";
+    } else {
+      olvido.textContent = "¿No recuerdas la contraseña? Pídele al administrador que te la cambie (POS › Usuarios), o cámbiala en la computadora servidor con «Cambiar contraseña».";
+    }
+    olvido.classList.remove("oculto");
+  }
 }
 
 async function probarYGuardarServidor() {
@@ -128,6 +204,7 @@ async function probarYGuardarServidor() {
     if (estadoEl) {
       estadoEl.textContent = res.ok ? "Conectado a " + API_URL : "El servidor respondió HTTP " + res.status;
     }
+    if (res.ok) mostrarDatosAcceso();
   } catch (err) {
     if (estadoEl) estadoEl.textContent = "Sin conexión con " + API_URL + ": " + err.message;
   }
@@ -186,6 +263,8 @@ async function manejarLogin(e) {
   }
 
   const data = await res.json();
+  // Para la próxima vez: este equipo recuerda con qué correo se entró.
+  try { localStorage.setItem("pos_ultimo_correo", usuarioInput); } catch (_) {}
   aplicarDatosLogin(data, usuarioInput, passwordInput);
   purgarCachePorRol();
   aplicarPermisosInterfaz();

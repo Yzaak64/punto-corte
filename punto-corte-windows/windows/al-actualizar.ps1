@@ -8,6 +8,11 @@
 param([switch]$SinAbrir)
 . (Join-Path $PSScriptRoot 'comun.ps1')
 Apagar-OtrasCopias | Out-Null
+# Accesos nuevos de esta versión (solo en la computadora servidor).
+if ((Test-Path (Join-Path $BD_DATOS 'PG_VERSION')) -and -not (Test-Path (Join-Path $RAIZ 'servidor.conf'))) {
+    $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Punto de corte - Cambiar contraseña.lnk'
+    if (-not (Test-Path $lnk)) { Crear-Acceso $lnk 'cambiar-clave.ps1' '' $false }
+}
 $lista = Join-Path $PSScriptRoot 'obsoletos.txt'
 if (Test-Path $lista) {
     foreach ($l in Get-Content $lista -Encoding UTF8) {

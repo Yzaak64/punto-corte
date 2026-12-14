@@ -23,6 +23,61 @@ margin-top: 0;
 margin-bottom: 12px;
 }
 
+/* Datos para entrar (inicio de sesión) */
+.login-acceso {
+background: var(--panel-secundario);
+border: 1px solid var(--borde);
+border-radius: var(--radio-md);
+padding: 12px;
+margin-bottom: 14px;
+font-size: 0.92em;
+}
+.login-acceso .acceso-titulo {
+color: var(--texto-suave);
+margin: 0 0 4px;
+}
+.login-acceso .acceso-direccion {
+display: flex;
+gap: 8px;
+align-items: center;
+flex-wrap: wrap;
+}
+.login-acceso code {
+font-size: 1.05em;
+color: var(--texto);
+background: var(--input-fondo);
+border-radius: var(--radio-sm);
+padding: 3px 6px;
+word-break: break-all;
+}
+.login-acceso ul {
+list-style: none;
+margin: 6px 0 0;
+padding: 0;
+}
+.login-acceso li button {
+width: 100%;
+text-align: left;
+background: transparent;
+color: var(--texto);
+border: 1px solid var(--borde);
+border-radius: var(--radio-sm);
+padding: 6px 8px;
+margin-top: 4px;
+cursor: pointer;
+}
+.login-acceso li button:hover {
+border-color: var(--primario);
+}
+.login-acceso .acceso-separador {
+border-top: 1px solid var(--borde);
+margin: 10px 0 8px;
+}
+.login-olvido {
+margin: 12px 0 0;
+font-size: 0.88em;
+}
+
 .campo,
 .campo-form {
 margin-bottom: 12px;

@@ -18,6 +18,11 @@ Doble clic en **Instalar.cmd**. Si Windows dice «Windows protegió tu PC»: *M�
 - **Abrir:** *Punto de corte* (menú Inicio o escritorio), en su propia ventana de Edge.
 - **Cambiar de servidor:** *Punto de corte - Elegir servidor* (menú Inicio) o **Elegir servidor.cmd**.
 - **Traer los datos de otro servidor:** **Traer datos.cmd** (pide un administrador del POS de allá).
+- **Entrar:** la pantalla de inicio de sesión muestra la dirección del POS para las otras computadoras y
+  el teléfono y, en la computadora servidor, los usuarios (toca uno para poner su correo). Cada equipo
+  recuerda el último correo con el que se entró.
+- **Contraseña olvidada:** en la computadora servidor, *Punto de corte - Cambiar contraseña* (menú Inicio)
+  o **Cambiar clave.cmd**.
 - **Apagar:** **Detener.cmd**.
 - **Actualizar:** abre el `PuntoCorte-Setup-X.Y.Z.exe` nuevo (de GitHub › Releases): se instala en la
   misma carpeta, apaga el POS, cambia los programas y lo vuelve a abrir; tus datos no se tocan y la base

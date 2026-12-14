@@ -1,4 +1,4 @@
-; Instalador de Punto de corte para Windows (se compila con makensis; ver crear-release.sh).
+﻿; Instalador de Punto de corte para Windows (se compila con makensis; ver crear-release.sh).
 ; Copia el programa a una carpeta fija (C:\PuntoCorte) y al final abre la configuración
 ; (Instalar.cmd: Tailscale, servidor o cliente, base de datos…). Si ya estaba instalado, actualiza
 ; los programas sin tocar tus datos y vuelve a abrir el POS.
@@ -100,6 +100,7 @@ Section "Uninstall"
   ${EndIf}
   Delete "$SMPROGRAMS\Punto de corte.lnk"
   Delete "$SMPROGRAMS\Punto de corte - Elegir servidor.lnk"
+  Delete "$SMPROGRAMS\Punto de corte - Cambiar contraseña.lnk"
   Delete "$DESKTOP\Punto de corte.lnk"
   Delete "$SMSTARTUP\Punto de corte (servidor).lnk"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PuntoCorte"

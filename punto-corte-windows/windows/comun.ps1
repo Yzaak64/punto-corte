@@ -25,6 +25,11 @@ function Escribir-Utf8([string]$ruta, [string]$texto) {
 function Bien([string]$t) { Write-Host "✓ $t" -ForegroundColor Green }
 function Aviso([string]$t) { Write-Host "! $t" -ForegroundColor Yellow }
 function Titulo([string]$t) { Write-Host ""; Write-Host "== $t" -ForegroundColor Cyan }
+function Pregunta-SiNo([string]$texto, [bool]$si = $false) {
+    $r = Read-Host "$texto $(if ($si) { '[S/n]' } else { '[s/N]' })"
+    if (-not $r) { return $si }
+    return ($r -match '^[sSyY]')
+}
 function Falla([string]$t) { Write-Host "✗ $t" -ForegroundColor Red; throw $t }
 
 # Clave de la base (se crea al instalar; vive solo en esta computadora).
@@ -268,4 +273,18 @@ function Asegurar-PuertoPos {
     if (-not (Pids-EnPuerto $p)) { return $true }
     Aviso "El puerto $p del POS lo usa otro programa ($(Quien-UsaPuerto $p)). Cámbialo en pos\servidor\.env (PORT=) o cierra ese programa."
     return $false
+}
+
+# Acceso directo de Windows a un script de esta carpeta (oculto = sin ventana).
+function Crear-Acceso([string]$ruta, [string]$script, [string]$extra = '', [bool]$oculto = $true) {
+    $icono = Join-Path $PSScriptRoot 'punto-corte.ico'
+    $shell = New-Object -ComObject WScript.Shell
+    $l = $shell.CreateShortcut($ruta)
+    $l.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $l.Arguments = "-NoProfile -ExecutionPolicy Bypass $(if ($oculto) { '-WindowStyle Hidden ' })-File `"$(Join-Path $PSScriptRoot $script)`" $extra"
+    $l.WorkingDirectory = $RAIZ
+    if ($oculto) { $l.WindowStyle = 7 }
+    if (Test-Path $icono) { $l.IconLocation = $icono }
+    $l.Description = 'Punto de corte'
+    $l.Save()
 }

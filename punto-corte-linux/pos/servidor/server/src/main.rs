@@ -73,6 +73,48 @@ async fn datos_celular(axum::Extension(claims): axum::Extension<auth::Claims>) -
     }))
 }
 
+// Para la pantalla de inicio de sesión (sin sesión): la dirección con la que se entra al POS desde
+// otras computadoras y teléfonos. Solo si quien pregunta es esta misma computadora (el servidor),
+// también quiénes son los usuarios, para que se vea con qué correo entrar. Nunca contraseñas.
+async fn datos_acceso(
+    axum::extract::State(st): axum::extract::State<Estado>,
+    axum::extract::ConnectInfo(quien): axum::extract::ConnectInfo<SocketAddr>,
+) -> axum::Json<serde_json::Value> {
+    let puerto = variable(&["PORT"]).unwrap_or_else(|| "3000".into());
+    let ip = IP_TAILSCALE.read().unwrap().clone();
+    let local = match quien.ip() {
+        std::net::IpAddr::V4(v4) => v4.is_loopback(),
+        std::net::IpAddr::V6(v6) => v6.is_loopback() || v6.to_ipv4_mapped().map(|v4| v4.is_loopback()).unwrap_or(false),
+    };
+    let mut r = serde_json::json!({
+        "direccion": ip.as_ref().map(|i| format!("http://{i}:{puerto}")),
+        "tailscale_ip": ip,
+        "puerto": puerto,
+        "esta_computadora": local,
+        "windows": cfg!(windows),
+    });
+    if local {
+        use sqlx::Row;
+        let filas = sqlx::query(
+            "SELECT nombre, email, rol::text AS rol FROM usuarios WHERE COALESCE(activo, TRUE)
+             ORDER BY (rol::text <> 'admin'), id LIMIT 20",
+        )
+        .fetch_all(&st.pool)
+        .await
+        .unwrap_or_default();
+        let usuarios: Vec<serde_json::Value> = filas
+            .iter()
+            .map(|f| serde_json::json!({
+                "nombre": f.try_get::<Option<String>, _>("nombre").ok().flatten().unwrap_or_default(),
+                "correo": f.try_get::<Option<String>, _>("email").ok().flatten().unwrap_or_default(),
+                "rol": f.try_get::<Option<String>, _>("rol").ok().flatten().unwrap_or_default(),
+            }))
+            .collect();
+        r["usuarios"] = serde_json::Value::from(usuarios);
+    }
+    axum::Json(r)
+}
+
 fn variable(nombres: &[&str]) -> Option<String> {
     nombres.iter().find_map(|n| std::env::var(n).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()))
 }
@@ -191,6 +233,7 @@ async fn main() {
     let api = Router::new()
         .route("/health", get(|| async { "OK" }))
         .route("/auth/login", post(auth::login))
+        .route("/acceso", get(datos_acceso))
         .merge(protegidas);
 
     let directorio_ui = variable(&["UI_DIR"]).unwrap_or_else(|| "../pos-laser-v2".into());
@@ -275,7 +318,7 @@ async fn main() {
                         if let Ok(l) = tokio::net::TcpListener::bind(addr).await {
                             *IP_TAILSCALE.write().unwrap() = Some(addr.ip().to_string());
                             println!("✓ Ya se escucha en http://{addr}/app/ (Tailscale)");
-                            return axum::serve(l, app).await;
+                            return axum::serve(l, app.into_make_service_with_connect_info::<SocketAddr>()).await;
                         }
                     }
                 }));
@@ -283,7 +326,7 @@ async fn main() {
             }
         };
         let app = app.clone();
-        tareas.push(tokio::spawn(async move { axum::serve(listener, app).await }));
+        tareas.push(tokio::spawn(async move { axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await }));
     }
     // Tailscale se encendió después del POS (o se instaló después): se busca su IP cada 10 s.
     if usar_tailscale && ts_configurada.is_none() {
@@ -295,7 +338,7 @@ async fn main() {
                         if let Ok(l) = tokio::net::TcpListener::bind(addr).await {
                             *IP_TAILSCALE.write().unwrap() = Some(ip.clone());
                             println!("✓ Tailscale encendido: también en http://{addr}/app/");
-                            return axum::serve(l, app).await;
+                            return axum::serve(l, app.into_make_service_with_connect_info::<SocketAddr>()).await;
                         }
                     }
                 }

@@ -39,5 +39,7 @@ escritorio/            código de la app de escritorio (./punto-corte)
 tracedraw-scripts/     panel de TraceDraw (cargar juntos PosLaser.bas y frmPOS.frm)
 ```
 Contraseña olvidada: `fish base-datos/cambiar-clave.fish tu@correo.com ClaveNueva`.
+La pantalla de inicio de sesión muestra la dirección del POS para las otras computadoras y el teléfono y,
+en la computadora servidor, los usuarios (toca uno para poner su correo).
 
 Si el servidor no corre en tu sistema (librerías distintas), `instalar.sh` lo compila solo (`compilar.fish`).
