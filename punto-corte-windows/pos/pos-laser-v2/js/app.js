@@ -109,6 +109,9 @@ function mostrarVistaLogin() {
   document.getElementById("slot-login")?.classList.remove("oculto");
   document.getElementById("vista-login")?.classList.remove("oculto");
   document.getElementById("vista-principal")?.classList.add("oculto");
+  // Todo lo de adentro (pestañas de tickets, catálogo, etc.) solo con sesión iniciada.
+  document.getElementById("slot-app")?.classList.add("oculto");
+  document.getElementById("slot-modales")?.classList.add("oculto");
   const inputUrl = document.getElementById("login-server-url");
   if (inputUrl && !inputUrl.value) inputUrl.value = API_URL;
   const correo = document.getElementById("login-email");
