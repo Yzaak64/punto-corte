@@ -26,6 +26,134 @@ use std::path::{Path as RutaFs, PathBuf};
 
 // ---------------------------------------------------------------- parámetros
 
+/// «Varias pedacerías»: para cada pieza se ve en qué pedacerías cabe y se arma un grupo de
+/// pedacerías (de las más chicas a las más grandes, como mucho `max`) donde quepan todas. Nestbolt
+/// reparte las piezas en ese grupo usando las menos posibles. Devuelve el texto para el panel.
+#[allow(clippy::too_many_arguments)]
+async fn opciones_varias(
+    st: &Estado,
+    trabajo: &RutaFs,
+    piezas: &[(String, i64)],
+    diseno: &geometria::Diseno,
+    p: &Parametros,
+    ticket_id: i32,
+    material_id: i32,
+    nombre_material: &str,
+    area_piezas: f64,
+    max: usize,
+    opciones: &mut Vec<(Vec<Placa>, Value)>,
+) -> Resultado<String> {
+    // (área, lado mayor, lado menor) de cada pieza.
+    let dims: Vec<(f64, f64, f64)> = diseno
+        .piezas
+        .iter()
+        .map(|pz| (area_contorno(&pz.contorno), pz.caja.ancho.max(pz.caja.alto), pz.caja.ancho.min(pz.caja.alto)))
+        .collect();
+    let chica = dims.iter().cloned().fold((f64::MAX, f64::MAX, f64::MAX), |a, b| if b.0 < a.0 { b } else { a });
+    let cabe_pieza = |c: &Placa, d: &(f64, f64, f64)| c.area_util >= d.0 * 1.02 && c.ancho.max(c.alto) >= d.1 && c.ancho.min(c.alto) >= d.2;
+    // Pedacerías (y placas ya usadas) donde cabe al menos la pieza más chica, de menor a mayor.
+    let cands: Vec<Placa> = placas_candidatas_que_caben(st, material_id, ticket_id, chica.0 * 1.02, chica.1, chica.2)
+        .await?
+        .into_iter()
+        .filter(|c| c.usada())
+        .collect();
+    if cands.is_empty() {
+        return Err(ApiError::solicitud(format!("No hay pedacería de {nombre_material} donde quepa alguna de las piezas. Usa Elegir espacio.")));
+    }
+    let sin_lugar = dims.iter().filter(|d| !cands.iter().any(|c| cabe_pieza(c, d))).count();
+    if sin_lugar > 0 {
+        let grande = dims.iter().cloned().fold((0.0, 0.0, 0.0), |a, b| if b.0 > a.0 { b } else { a });
+        return Err(ApiError::solicitud(format!(
+            "{sin_lugar} pieza(s) no caben en ninguna pedacería de {nombre_material} (la más grande mide {:.0} × {:.0} mm). Usa Elegir espacio o quítala de la selección.",
+            grande.1, grande.2
+        )));
+    }
+    let necesita = area_piezas * 1.15;
+    let cubre = |h: &[Placa]| dims.iter().all(|d| h.iter().any(|c| cabe_pieza(c, d)));
+    let suma = |h: &[Placa]| h.iter().map(|c| c.area_util).sum::<f64>();
+    let mut grupos: Vec<Vec<Placa>> = Vec::new();
+    let agregar = |h: Vec<Placa>, grupos: &mut Vec<Vec<Placa>>| {
+        let mut ids: Vec<i32> = h.iter().map(|c| c.id).collect();
+        ids.sort();
+        if !h.is_empty() && h.len() <= max && cubre(&h) && suma(&h) >= area_piezas * 1.02
+            && !grupos.iter().any(|g| { let mut o: Vec<i32> = g.iter().map(|c| c.id).collect(); o.sort(); o == ids }) {
+            grupos.push(h);
+        }
+    };
+    // 1) Pieza por pieza (de la más grande a la más chica): la pedacería más chica donde cabe;
+    //    luego se completa con las más chicas que queden hasta que alcance el área (y una o dos más).
+    let mut orden_piezas = dims.clone();
+    orden_piezas.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    let mut base: Vec<Placa> = Vec::new();
+    for d in &orden_piezas {
+        if base.iter().any(|c| cabe_pieza(c, d)) {
+            continue;
+        }
+        if let Some(c) = cands.iter().find(|c| cabe_pieza(c, d) && !base.iter().any(|b| b.id == c.id)) {
+            base.push(c.clone());
+        }
+    }
+    for extra in 0..3 {
+        let mut h = base.clone();
+        let mut sobran = extra;
+        for c in &cands {
+            if h.iter().any(|b| b.id == c.id) {
+                continue;
+            }
+            if suma(&h) >= necesita {
+                if sobran == 0 {
+                    break;
+                }
+                sobran -= 1;
+            }
+            h.push(c.clone());
+        }
+        h.sort_by(|a, b| a.area_util.partial_cmp(&b.area_util).unwrap_or(std::cmp::Ordering::Equal));
+        agregar(h, &mut grupos);
+    }
+    // 2) Si con el límite no alcanzan las chicas: grupos de `max` seguidas, subiendo de tamaño.
+    for ini in 0..cands.len() {
+        if grupos.len() >= 4 {
+            break;
+        }
+        let h: Vec<Placa> = cands.iter().skip(ini).take(max).cloned().collect();
+        if h.len() < max.min(cands.len()) {
+            break;
+        }
+        agregar(h, &mut grupos);
+    }
+    if grupos.is_empty() {
+        return Err(ApiError::solicitud(format!(
+            "Con {max} pedacería(s) como máximo no caben todas las piezas en la pedacería de {nombre_material}. Sube el número de pedacerías o usa Elegir espacio."
+        )));
+    }
+    let largo = Parametros { margen_borde_mm: p.margen_borde_mm, separacion_mm: p.separacion_mm, rotaciones: p.rotaciones.clone(), segundos: p.segundos.clamp(4.0, 10.0) };
+    for (n, hojas) in grupos.iter().take(4).enumerate() {
+        let pedido: Vec<Value> = hojas.iter().map(|c| c.hoja_nestbolt()).collect();
+        let Some((layout, _, _)) = anidar(st, trabajo, &format!("varias{n}"), piezas, &pedido, &largo, "all").await? else { continue };
+        if layout["placements"].as_array().map(|a| a.len()).unwrap_or(0) < piezas.len() {
+            continue;
+        }
+        let usadas: std::collections::BTreeSet<String> = layout["placements"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|x| x.get("sheet_id")?.as_str().map(str::to_string)).collect())
+            .unwrap_or_default();
+        let por_placa = hoja_a_placa(&layout);
+        let mut elegidas: Vec<Placa> = hojas.iter().filter(|c| por_placa.iter().any(|(h, id)| *id == c.id && usadas.contains(h))).cloned().collect();
+        elegidas.sort_by(|a, b| a.area_util.partial_cmp(&b.area_util).unwrap_or(std::cmp::Ordering::Equal));
+        let (min_c, max_c) = (cands.first().unwrap(), cands.last().unwrap());
+        let info = format!(
+            "Pedacerías de {nombre_material} donde cabe alguna pieza: {} (de {:.0}×{:.0} a {:.0}×{:.0} mm).\nSe usan {} de {} pedacería(s) probadas (máximo {max}), de las más chicas a las más grandes.",
+            cands.len(), min_c.ancho, min_c.alto, max_c.ancho, max_c.alto, elegidas.len(), hojas.len()
+        );
+        opciones.push((elegidas, layout));
+        return Ok(info);
+    }
+    Err(ApiError::solicitud(format!(
+        "Nestbolt no pudo acomodar todas las piezas en {max} pedacería(s) como máximo de {nombre_material}. Sube el número de pedacerías, dale más tiempo al material o usa Elegir espacio."
+    )))
+}
+
 /// Junta varias plantillas (cada una un <svg> en mm) en una sola, una al lado de la otra.
 fn unir_plantillas(partes: &[(String, f64, f64)], hueco_mm: f64) -> String {
     let ancho: f64 = partes.iter().map(|p| p.1).sum::<f64>() + hueco_mm * (partes.len().saturating_sub(1)) as f64;
@@ -624,7 +752,10 @@ fn area_contorno(c: &[[f64; 2]]) -> f64 {
 /// Elige dónde cortar las piezas seleccionadas en TraceDraw: primero la pedacería más chica donde
 /// caben (para gastarla), luego placas usadas y al final una placa nueva. Deja hasta 3 plantillas
 /// en bandeja/para-tracedraw con el nombre de la placa (placa-XXX), la primera es la recomendada.
-pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_id: i32) -> Resultado<Vec<Value>> {
+/// `varias`: None = «Elegir espacio» (los mejores espacios, uno por opción). Some(máx) = «Varias
+/// pedacerías»: las piezas se reparten en pedacerías, de las más chicas a las más grandes, usando
+/// como mucho `máx` pedacerías.
+pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_id: i32, varias: Option<usize>) -> Resultado<Vec<Value>> {
     let folio: String = sqlx::query_scalar("SELECT folio FROM tickets WHERE id = $1").bind(ticket_id).fetch_one(&st.pool).await?;
     let (p, nombre_material) = parametros(st, material_id).await?;
     let trabajo = st.cfg.storage_dir.join("recomendaciones").join(format!("{folio}-{}", chrono::Local::now().format("%Y%m%d-%H%M%S")));
@@ -652,14 +783,17 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
     let area_piezas: f64 = diseno.piezas.iter().map(|pz| area_contorno(&pz.contorno)).sum();
     let (mayor, menor) = diseno.piezas.iter().fold((0.0f64, 0.0f64), |(a, b), pz| (a.max(pz.caja.ancho.max(pz.caja.alto)), b.max(pz.caja.ancho.min(pz.caja.alto))));
 
+    let mut opciones: Vec<(Vec<Placa>, Value)> = Vec::new();
+    let mut info = String::new();
+    if let Some(max) = varias {
+        info = opciones_varias(st, &trabajo, &piezas, &diseno, &p, ticket_id, material_id, &nombre_material, area_piezas, max.clamp(1, 20), &mut opciones).await?;
+    } else {
     // Candidatas: pedacería y placas usadas (de menor a mayor) y luego placas nuevas.
     let todas = placas_candidatas_que_caben(st, material_id, ticket_id, area_piezas * 1.02, mayor, menor).await?;
     let cabe = |c: &Placa| c.area_util >= area_piezas * 1.02 && c.ancho.max(c.alto) >= mayor && c.ancho.min(c.alto) >= menor;
     let mut orden: Vec<Placa> = todas.iter().filter(|c| c.usada() && cabe(c)).cloned().collect();
     orden.extend(todas.iter().filter(|c| !c.usada() && cabe(c)).take(1).cloned());
     let rapido = Parametros { margen_borde_mm: p.margen_borde_mm, separacion_mm: p.separacion_mm, rotaciones: p.rotaciones.clone(), segundos: p.segundos.min(4.0) };
-    // Cada opción: una placa, o varias pedacerías entre las que se reparten las piezas.
-    let mut opciones: Vec<(Vec<Placa>, Value)> = Vec::new();
     // De dos en dos (Nestbolt usa mucho procesador: más a la vez haría lenta la computadora).
     let lista: Vec<Placa> = orden.iter().take(8).cloned().collect();
     for par in lista.chunks(2) {
@@ -696,68 +830,10 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
             }
         }
     }
-    // Varias pedacerías: las piezas se reparten entre las pedacerías más chicas donde cabe al
-    // menos la pieza más chica (por ejemplo las de 10×10 en una y las de 5×5 en otra). Así se
-    // usa la pedacería que sola no alcanza para todo el trabajo.
-    if piezas.len() >= 2 {
-        let chica = diseno
-            .piezas
-            .iter()
-            .map(|pz| (area_contorno(&pz.contorno), pz.caja.ancho.max(pz.caja.alto), pz.caja.ancho.min(pz.caja.alto)))
-            .fold((f64::MAX, f64::MAX, f64::MAX), |a, b| if b.0 < a.0 { b } else { a });
-        let retazos: Vec<Placa> = placas_candidatas_que_caben(st, material_id, ticket_id, chica.0 * 1.02, chica.1, chica.2)
-            .await?
-            .into_iter()
-            // Solo las que no alcanzan para todo solas (esas ya salen como su propia opción): si no,
-            // Nestbolt usaría esa sola y no se repartiría nada.
-            .filter(|c| c.usada() && !cabe(c))
-            .collect();
-        // Primero las más chicas que juntas alcanzan; si no entran todas las piezas, con más pedacerías.
-        let mut intentos: Vec<Vec<Placa>> = Vec::new();
-        for meta in [1.25, f64::MAX] {
-            let mut hojas: Vec<Placa> = Vec::new();
-            let mut suma = 0.0;
-            for c in &retazos {
-                if hojas.len() >= 8 || suma >= area_piezas * meta {
-                    break;
-                }
-                suma += c.area_util;
-                hojas.push(c.clone());
-            }
-            if hojas.len() >= 2 && suma >= area_piezas * 1.02 && !intentos.iter().any(|h| h.len() == hojas.len()) {
-                intentos.push(hojas);
-            }
-        }
-        for (n, hojas) in intentos.iter().enumerate() {
-            let pedido: Vec<Value> = hojas.iter().map(|c| c.hoja_nestbolt()).collect();
-            let largo = Parametros { segundos: (rapido.segundos * 2.0).min(8.0), ..rapido.clone() };
-            let Some((layout, _, _)) = anidar(st, &trabajo, &format!("op-varias{n}"), &piezas, &pedido, &largo, "all").await? else { continue };
-            let colocadas = layout["placements"].as_array().map(|a| a.len()).unwrap_or(0);
-            let usadas: std::collections::BTreeSet<String> = layout["placements"]
-                .as_array()
-                .map(|a| a.iter().filter_map(|x| x.get("sheet_id")?.as_str().map(str::to_string)).collect())
-                .unwrap_or_default();
-            if colocadas < piezas.len() {
-                continue;
-            }
-            if usadas.len() >= 2 {
-                let por_placa = hoja_a_placa(&layout);
-                let mut elegidas: Vec<Placa> = hojas.iter().filter(|c| por_placa.iter().any(|(h, id)| *id == c.id && usadas.contains(h))).cloned().collect();
-                elegidas.sort_by(|a, b| a.area_util.partial_cmp(&b.area_util).unwrap_or(std::cmp::Ordering::Equal));
-                // Si la mejor opción sola era una placa (no pedacería), la recomendada es repartir.
-                let primera_es_pedaceria = opciones.first().map(|(c, _)| c[0].tipo == "retazo").unwrap_or(false);
-                if primera_es_pedaceria {
-                    opciones.insert(1.min(opciones.len()), (elegidas, layout));
-                } else {
-                    opciones.insert(0, (elegidas, layout));
-                }
-            }
-            break;
-        }
     }
     if opciones.is_empty() {
         return Err(ApiError::solicitud(format!(
-            "Las piezas no caben en ninguna placa ni pedacería disponible de {nombre_material} (ni repartidas en varias). Registra una compra o agrega una pedacería a mano en el material › Placas y pedacería."
+            "Las piezas no caben en ninguna placa ni pedacería disponible de {nombre_material}. Registra una compra o agrega una pedacería a mano en el material › Placas y pedacería."
         )));
     }
 
@@ -826,6 +902,10 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
         .map(|o| format!("{}|{}|{}|{}|{}", o["archivo"].as_str().unwrap_or(""), o["tipo"].as_str().unwrap_or(""), o["codigo"].as_str().unwrap_or(""), o["area_util_cm2"], o["sobrante_cm2"]))
         .collect();
     let _ = tokio::fs::write(carpeta.join(format!("{folio}__opciones.txt")), opciones_txt.join("\n") + "\n").await;
+    let _ = tokio::fs::remove_file(carpeta.join(format!("{folio}__varias-info.txt"))).await;
+    if !info.is_empty() {
+        let _ = tokio::fs::write(carpeta.join(format!("{folio}__varias-info.txt")), info + "\n").await;
+    }
     let _ = tokio::fs::write(
         carpeta.join(format!("{prefijo}LEEME.txt")),
         format!("Plantillas para {folio} · {nombre_material}\nAbre la opción 1 (recomendada) u otra, acomoda y corre «POS · Acomodar».\n\n{}\n", lineas.join("\n")),

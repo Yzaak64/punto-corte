@@ -414,50 +414,6 @@ Fallo:
     Err.Raise vbObjectError + 1, "POS", "No se pudo exportar: " & msg
 End Sub
 
-' «Elegir espacio»: exporta SOLO las piezas tomadas (nada más de la página: ni nombres, ni otros
-' diseños, ni la plantilla). Los textos sin convertir no se mandan. Deja la selección como estaba.
-Public Function ExportarSoloPiezas(ByVal ruta As String, ByVal piezas As Collection) As Long
-    Dim tabla As Object, i As Long, s As Object, sr As Object, antes As Object, n As Long, msg As String
-    Set tabla = TablaColores()
-    Set mFiguras = New Collection
-    Set mNombres = New Collection
-    Set mOcultos = New Collection
-    On Error GoTo Fallo
-    Set antes = ActiveDocument.CreateShapeRange
-    If HaySeleccion() Then
-        For i = 1 To ActiveSelectionRange.Count
-            antes.Add ActiveSelectionRange.Item(i)
-        Next i
-    End If
-    Set sr = ActiveDocument.CreateShapeRange
-    For i = 1 To piezas.Count
-        Set s = piezas.Item(i)
-        If Not EsDeLaPlantilla(s) And s.Type <> cdrTextShape Then
-            ' Cada pieza (grupo, figuras soldadas o curva suelta) se acomoda como una sola unidad.
-            Etiquetar1 s, "pos-sel__pos-grp-" & i, tabla
-            sr.Add s
-            n = n + 1
-        End If
-    Next i
-    If n = 0 Then Err.Raise vbObjectError + 2, "POS", "Entre las piezas tomadas no hay ninguna figura para cortar (¿son textos?)."
-    ActiveDocument.ClearSelection
-    sr.CreateSelection
-    ActiveDocument.Export ruta, cdrSVG, cdrSelection
-    ActiveDocument.ClearSelection
-    If antes.Count > 0 Then antes.CreateSelection
-    RestaurarNombres
-    ExportarSoloPiezas = n
-    Exit Function
-Fallo:
-    msg = Err.Description
-    On Error Resume Next
-    ActiveDocument.ClearSelection
-    If Not antes Is Nothing Then If antes.Count > 0 Then antes.CreateSelection
-    RestaurarNombres
-    On Error GoTo 0
-    Err.Raise vbObjectError + 1, "POS", "No se pudo exportar: " & msg
-End Function
-
 Private Sub RestaurarNombres()
     Dim i As Long
     On Error Resume Next
@@ -578,41 +534,63 @@ Public Sub PrepararPlaca(ByVal o As Object)
     o.Locked = True
 End Sub
 
-' Después de traer una plantilla: deja sus partes sueltas (cada pieza sigue siendo su propio grupo),
-' la placa hasta abajo con el color del material y las marcas bloqueadas.
-' Con «Varias pedacerías» la plantilla trae varias placas: se hace con cada una.
+' Después de traer una plantilla (o varias): deja la plantilla fija.
 Public Function AcomodarPlantillaTraida() As Boolean
-    Dim pl As Object, i As Long, s As Object, vueltas As Long, padre As Object, placas As Collection, nombres As New Collection, k As Long
-    Set placas = TodasLasPlacas(ActivePage.Shapes)
-    If placas.Count = 0 Then Exit Function
-    For k = 1 To placas.Count
-        nombres.Add placas.Item(k).Name
-    Next k
+    BloquearPlantilla
+    AcomodarPlantillaTraida = (TodasLasPlacas(ActivePage.Shapes).Count > 0)
+End Function
+
+' La plantilla queda fija: sus partes (placa, lo amarillo ya cortado o apartado, la nota) quedan
+' sueltas, detrás de las piezas y BLOQUEADAS, para que al acomodar no se mueva nada de eso.
+' Cada pieza sigue siendo su propio grupo.
+Public Sub BloquearPlantilla()
+    Dim partes As Collection, k As Long, s As Object, padre As Object, vueltas As Long, cambio As Boolean
     On Error Resume Next
-    For k = 1 To nombres.Count
-        Set pl = PlacaPorNombre(ActivePage.Shapes, nombres.Item(k))
-        For vueltas = 1 To 3
-            If pl Is Nothing Then Exit For
+    ' Si una parte quedó dentro de un grupo, ese grupo se desarma (si no, el grupo se podría mover).
+    For vueltas = 1 To 15
+        cambio = False
+        Set partes = New Collection
+        JuntarPartesPlantilla ActivePage.Shapes, partes
+        For k = 1 To partes.Count
             Set padre = Nothing
-            Set padre = pl.ParentGroup
-            If padre Is Nothing Then Exit For
-            padre.Ungroup
-            Set pl = PlacaPorNombre(ActivePage.Shapes, nombres.Item(k))
-        Next vueltas
-    Next k
-    For i = ActivePage.Shapes.Count To 1 Step -1
-        Set s = ActivePage.Shapes.Item(i)
-        If Left(s.Name, 8) = "pos-zona" Or Left(s.Name, 8) = "pos-nota" Or Left(s.Name, 9) = "pos-fondo" Then
+            Set padre = partes.Item(k).ParentGroup
+            If Not padre Is Nothing Then
+                padre.Ungroup
+                cambio = True
+                Exit For
+            End If
+        Next k
+        If Not cambio Then Exit For
+    Next vueltas
+    Set partes = New Collection
+    JuntarPartesPlantilla ActivePage.Shapes, partes
+    ' Primero lo amarillo y la nota hasta atrás; luego las placas, más atrás todavía.
+    For k = 1 To partes.Count
+        Set s = partes.Item(k)
+        If Left(s.Name, 10) <> "pos-placa-" Then
+            s.Locked = False
             s.OrderToBack
             s.Locked = True
         End If
-    Next i
-    For k = 1 To nombres.Count
-        Set pl = PlacaPorNombre(ActivePage.Shapes, nombres.Item(k))
-        If Not pl Is Nothing Then PrepararPlaca pl
     Next k
-    AcomodarPlantillaTraida = True
-End Function
+    For k = 1 To partes.Count
+        Set s = partes.Item(k)
+        If Left(s.Name, 10) = "pos-placa-" Then PrepararPlaca s
+    Next k
+End Sub
+
+' Las partes de la plantilla (placa, zonas, nota, fondo), también dentro de grupos.
+Private Sub JuntarPartesPlantilla(ByVal figuras As Object, ByVal c As Collection)
+    Dim i As Long, s As Object
+    For i = 1 To figuras.Count
+        Set s = figuras.Item(i)
+        If EsDeLaPlantilla(s) Then
+            c.Add s
+        ElseIf EsGrupo(s) Then
+            JuntarPartesPlantilla s.Shapes, c
+        End If
+    Next i
+End Sub
 
 ' Todas las placas ("pos-placa-…") de la página, también las que están dentro de grupos.
 Public Function TodasLasPlacas(ByVal figuras As Object) As Collection

@@ -121,7 +121,7 @@ pub async fn listar(State(st): State<Estado>) -> Resultado<Json<Value>> {
     let mut dir = tokio::fs::read_dir(&st.cfg.bandeja_dir).await?;
     while let Some(e) = dir.next_entry().await? {
         let nombre = e.file_name().to_string_lossy().to_string();
-        if !nombre.to_lowercase().ends_with(".svg") || nombre.contains("__elegir__") {
+        if !nombre.to_lowercase().ends_with(".svg") || nombre.contains("__elegir__") || nombre.contains("__varias__") {
             continue;
         }
         let meta = e.metadata().await?;
@@ -352,7 +352,7 @@ pub async fn procesar_elecciones(st: &Estado) {
     let mut pendientes = Vec::new();
     while let Ok(Some(e)) = dir.next_entry().await {
         let nombre = e.file_name().to_string_lossy().to_string();
-        if nombre.contains("__elegir__") && nombre.to_lowercase().ends_with(".svg") {
+        if (nombre.contains("__elegir__") || nombre.contains("__varias__")) && nombre.to_lowercase().ends_with(".svg") {
             pendientes.push(nombre);
         }
     }
@@ -364,6 +364,9 @@ pub async fn procesar_elecciones(st: &Estado) {
         let _ = tokio::fs::create_dir_all(&carpeta).await;
         let info = leer_nombre(&nombre);
         let folio = info.as_ref().map(|i| i.folio.clone()).unwrap_or_default();
+        // El panel ve que el POS ya tomó el pedido y lo está trabajando (Nestbolt puede tardar).
+        let trabajando = carpeta.join(format!("{folio}__trabajando.txt"));
+        let _ = tokio::fs::write(&trabajando, format!("El POS está buscando espacio para {folio} (desde las {}).\n", chrono::Local::now().format("%H:%M:%S"))).await;
         let resultado: Resultado<Vec<Value>> = async {
             let i = info.as_ref().ok_or_else(|| ApiError::solicitud("Nombre de archivo no reconocido"))?;
             let ticket_id = tickets::buscar_por_folio(st, &i.folio).await?.ok_or_else(|| ApiError::solicitud(format!("No existe el ticket {}", i.folio)))?;
@@ -375,10 +378,17 @@ pub async fn procesar_elecciones(st: &Estado) {
                 NuevoArchivo { ticket_id, etapa: "produccion", nombre: &format!("seleccion_{}.svg", i.folio), datos: svg.as_bytes(), material_id: Some(material_id), operacion: Some("seleccion"), acomodo_id: None, subido_por: Some("TraceDraw") },
             )
             .await?;
-            acomodo::recomendar(st, ticket_id, material_id, reg["id"].as_i64().unwrap_or(0) as i32).await
+            // «Varias pedacerías»: <folio>__varias__m<material>__max<N>__<fecha>.svg
+            let varias = if i.accion == "varias" {
+                Some(nombre.split("__").find_map(|x| x.strip_prefix("max").and_then(|n| n.parse::<usize>().ok())).unwrap_or(10))
+            } else {
+                None
+            };
+            acomodo::recomendar(st, ticket_id, material_id, reg["id"].as_i64().unwrap_or(0) as i32, varias).await
         }
         .await;
         let _ = tokio::fs::remove_file(carpeta.join(format!("{folio}__ERROR.txt"))).await;
+        let _ = tokio::fs::remove_file(&trabajando).await;
         if let Err(e) = resultado {
             let _ = tokio::fs::write(carpeta.join(format!("{folio}__ERROR.txt")), format!("No se pudieron preparar las plantillas:\n{}\n", e.mensaje)).await;
             crate::comun::notificar(&st.pool, "plantillas", "No se pudieron preparar las plantillas", &format!("{folio}: {}", e.mensaje), None).await;
