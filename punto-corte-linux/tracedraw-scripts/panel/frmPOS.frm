@@ -259,46 +259,72 @@ Begin VB.Form frmPOS
       Width           =   6700
       Visible         =   0   'False
    End
-   Begin VB.CommandButton cmdNuevo 
-      Caption         =   "Nuevo (placa completa)"
-      ToolTipText     =   "Dibuja la placa entera del material con su color"
-      Height          =   480
+   Begin VB.CommandButton cmdTomarSeleccion 
+      Caption         =   "Tomar seleccionados"
+      ToolTipText     =   "Guarda las piezas que tienes seleccionadas: Elegir espacio usa solo esas"
+      Height          =   420
       Left            =   240
       Top             =   2110
       Width           =   3290
       Visible         =   0   'False
    End
-   Begin VB.CommandButton cmdElegirEspacio 
-      Caption         =   "Elegir espacio"
-      ToolTipText     =   "Con las piezas seleccionadas: el POS busca los 3 mejores espacios (primero pedacería)"
-      Height          =   480
+   Begin VB.CommandButton cmdMostrarTomadas 
+      Caption         =   "Mostrar tomadas"
+      ToolTipText     =   "Vuelve a seleccionar en el dibujo las piezas tomadas, para ver cuáles son"
+      Height          =   420
       Left            =   3650
       Top             =   2110
       Width           =   3290
       Visible         =   0   'False
    End
-   Begin VB.ListBox lstOpciones 
-      Height          =   1300
+   Begin VB.Label lblPiezasTomadas 
+      Caption         =   "Piezas tomadas: ninguna. Selecciona tus piezas y presiona Tomar seleccionados."
+      Height          =   300
       Left            =   240
-      Top             =   2710
+      Top             =   2590
+      Width           =   6700
+      Visible         =   0   'False
+   End
+   Begin VB.CommandButton cmdNuevo 
+      Caption         =   "Nuevo (placa completa)"
+      ToolTipText     =   "Dibuja la placa entera del material con su color"
+      Height          =   420
+      Left            =   240
+      Top             =   2960
+      Width           =   3290
+      Visible         =   0   'False
+   End
+   Begin VB.CommandButton cmdElegirEspacio 
+      Caption         =   "Elegir espacio"
+      ToolTipText     =   "Con las piezas tomadas: el POS busca los 3 mejores espacios (primero pedacería)"
+      Height          =   420
+      Left            =   3650
+      Top             =   2960
+      Width           =   3290
+      Visible         =   0   'False
+   End
+   Begin VB.ListBox lstOpciones 
+      Height          =   1000
+      Left            =   240
+      Top             =   3480
       Width           =   6700
       Visible         =   0   'False
    End
    Begin VB.CommandButton cmdUsarOpcion 
       Caption         =   "Usar este espacio"
       ToolTipText     =   "Pone en el dibujo la placa elegida con las piezas acomodadas"
-      Height          =   480
+      Height          =   450
       Left            =   240
-      Top             =   4110
+      Top             =   4580
       Width           =   3290
       Visible         =   0   'False
    End
    Begin VB.CommandButton cmdAcomodo 
       Caption         =   "Mandar acomodo al POS"
       ToolTipText     =   "Manda lo que está sobre la placa; el POS revisa y lo aparta"
-      Height          =   480
+      Height          =   450
       Left            =   3650
-      Top             =   4110
+      Top             =   4580
       Width           =   3290
       Visible         =   0   'False
    End
@@ -307,7 +333,7 @@ Begin VB.Form frmPOS
       ToolTipText     =   "Si el POS tardó, aquí se recoge su respuesta (sin bloquear TraceDraw mientras tanto)"
       Height          =   420
       Left            =   240
-      Top             =   4710
+      Top             =   5160
       Width           =   6700
       Visible         =   0   'False
    End
@@ -535,6 +561,8 @@ Private mMatEtq As Collection
 ' Opciones de espacio que mandó el POS y piezas originales a reemplazar.
 Private mOpciones As Collection
 Private mOriginales As Collection
+' Piezas que se tomaron con «Tomar seleccionados»: lo único que manda «Elegir espacio».
+Private mPiezas As Collection
 ' Lo que se iba a mandar cuando faltaron colores: tentativo, elegir o acomodo.
 Private mPendiente As String
 ' Respuesta del POS que todavía no llega («elegir» o «acomodo») y sus archivos.
@@ -914,15 +942,19 @@ Private Sub HacerElegirEspacio()
         Exit Sub
     End If
     If Not HayColorMaterial() Then Exit Sub
-    If Not HaySeleccion() Then
-        Estado "Selecciona las piezas que vas a cortar de " & cboMaterialC.Text & "."
-        Exit Sub
+    ' Las piezas tomadas; si no se tomó nada, se toma lo seleccionado ahora.
+    If CuantasTomadas() = 0 Then
+        If Not HaySeleccion() Then
+            Estado "Selecciona las piezas que vas a cortar de " & cboMaterialC.Text & " y presiona Tomar seleccionados."
+            Exit Sub
+        End If
+        TomarSeleccion
     End If
-    If Not RevisarAntesDeMandar(ActiveSelectionRange, "elegir") Then Exit Sub
+    If Not RevisarAntesDeMandar(mPiezas, "elegir") Then Exit Sub
     matId = mMatIds.Item(k)
     Set mOriginales = New Collection
-    For i = 1 To ActiveSelectionRange.Count
-        mOriginales.Add ActiveSelectionRange.Item(i)
+    For i = 1 To mPiezas.Count
+        mOriginales.Add mPiezas.Item(i)
     Next i
     carpeta = CarpetaPlantillas()
     opc = carpeta & "/" & folio & "__opciones.txt"
@@ -932,8 +964,8 @@ Private Sub HacerElegirEspacio()
     lstOpciones.Clear
     Set mOpciones = New Collection
     On Error GoTo Fallo
-    ExportarEtiquetado Bandeja() & "/" & folio & "__elegir__m" & matId & "__" & MarcaDeTiempo() & ".svg", True
-    Estado "Buscando el mejor espacio en " & cboMaterialC.Text & "…"
+    i = ExportarSoloPiezas(Bandeja() & "/" & folio & "__elegir__m" & matId & "__" & MarcaDeTiempo() & ".svg", mPiezas)
+    Estado "Buscando el mejor espacio para " & i & " pieza(s) en " & cboMaterialC.Text & "…"
     If Not EsperarArchivos(opc, errf, ESPERA_CORTA) Then
         PonerEspera "elegir", opc, errf
         Exit Sub
@@ -966,6 +998,7 @@ Private Sub TerminarElegir(ByVal opc As String, ByVal errf As String)
         tipo = "Placa nueva"
         If p(1) = "pedaceria" Then tipo = "Pedacería"
         If p(1) = "placa-usada" Then tipo = "Placa usada"
+        If p(1) = "varias-pedacerias" Then tipo = "Varias pedacerías"
         lstOpciones.AddItem i & ". " & tipo & " " & p(2) & " · útil " & p(3) & " cm² · sobran " & p(4) & " cm²" & IIf(i = 1, "  (recomendada)", "")
         mOpciones.Add p(0)
     Next i
@@ -990,7 +1023,14 @@ Private Sub cmdUsarOpcion_Click()
         mOriginales.Item(i).Delete
     Next i
     Set mOriginales = New Collection
-    Estado "Espacio puesto en el dibujo con tus piezas acomodadas (Ctrl+Z lo deshace)." & vbCrLf & "Ajusta si quieres y presiona Mandar acomodo al POS."
+    Set mPiezas = New Collection
+    lblPiezasTomadas.Caption = "Piezas tomadas: ninguna (ya están acomodadas en el espacio)."
+    If TodasLasPlacas(ActivePage.Shapes).Count > 1 Then
+        Estado "Espacio puesto con tus piezas repartidas en varias pedacerías (Ctrl+Z lo deshace)." & vbCrLf & _
+               "Selecciona todas las piezas y presiona Mandar acomodo: se manda un corte por cada pedacería."
+    Else
+        Estado "Espacio puesto en el dibujo con tus piezas acomodadas (Ctrl+Z lo deshace)." & vbCrLf & "Ajusta si quieres y presiona Mandar acomodo al POS."
+    End If
     Exit Sub
 Fallo:
     Estado "No pude traer la plantilla: " & Err.Description
@@ -1003,64 +1043,195 @@ Private Sub cmdAcomodo_Click()
 End Sub
 
 Private Sub HacerAcomodo()
-    Dim pl As Object, p As Variant, marcados As Collection, ruta As String, res As String, t0 As Double, lineas As Collection, i As Long, a As String
+    Dim placas As Collection, pl As Object, p As Variant, marcados As Collection, ruta As String, res As String, i As Long, k As Long
+    Dim piezas As Long, fuera As Long, aviso As String, usar As New Collection, resumen As String, todas As New Collection, total As Long
+    Dim resultados As String, base As String, sinFuera As Long
     If Not HayColorMaterial() Then Exit Sub
-    Set pl = FiguraPlaca(ActivePage.Shapes)
-    If pl Is Nothing Then
+    Set placas = TodasLasPlacas(ActivePage.Shapes)
+    If placas.Count = 0 Then
         Estado "No hay placa en esta página. Usa Nuevo o Elegir espacio."
         Exit Sub
     End If
-    p = BuscarPlantilla(ActivePage.Shapes)
-    If IsEmpty(p) Then
-        Estado "La placa no tiene los datos del POS."
-        Exit Sub
-    End If
-    Dim piezas As Long, fuera As Long, aviso As String
     If Not HaySeleccion() Then
         Estado "Selecciona las piezas acomodadas sobre la placa que se van a cortar y vuelve a presionar Mandar acomodo."
         MsgBox "Primero selecciona las piezas que se van a cortar (las que están sobre la placa).", vbExclamation, "POS Láser"
         Exit Sub
     End If
-    Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
-    If piezas = 0 Then
-        Estado "Lo seleccionado no está sobre la placa. Selecciona las piezas acomodadas encima de la placa."
+    ' Las placas (o pedacerías) que tienen piezas seleccionadas encima.
+    For k = 1 To placas.Count
+        Set pl = placas.Item(k)
+        p = DatosDePlaca(pl)
+        If Not IsEmpty(p) Then
+            Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
+            If piezas > 0 Then
+                usar.Add pl
+                For i = 1 To marcados.Count
+                    If Not EsDeLaPlantilla(marcados.Item(i)) Then todas.Add marcados.Item(i)
+                Next i
+            End If
+        End If
+    Next k
+    If usar.Count = 0 Then
+        Estado "Lo seleccionado no está sobre ninguna placa. Selecciona las piezas acomodadas encima de la placa."
         MsgBox "Lo que seleccionaste no está sobre la placa." & vbCrLf & "Selecciona las piezas acomodadas encima de la placa.", vbExclamation, "POS Láser"
         Exit Sub
     End If
-    If Not RevisarAntesDeMandar(marcados, "acomodo") Then Exit Sub
-    ' Si se convirtieron textos, las figuras cambiaron: se vuelven a tomar.
-    If mConvirtio Then Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
-    If fuera > 0 Then aviso = vbCrLf & vbCrLf & "(" & fuera & " figura(s) seleccionada(s) están fuera de la placa y no se mandan.)"
+    If Not RevisarAntesDeMandar(todas, "acomodo") Then Exit Sub
+    ' Si se convirtieron textos, las figuras cambiaron: se vuelven a contar al mandar.
+    For k = 1 To usar.Count
+        Set pl = usar.Item(k)
+        p = DatosDePlaca(pl)
+        Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
+        total = total + piezas
+        resumen = resumen & "  · Placa " & p(0) & ": " & piezas & " pieza(s)" & vbCrLf
+    Next k
+    ' Lo seleccionado que no cae en ninguna placa no se manda.
+    For i = 1 To ActiveSelectionRange.Count
+        If Not EsDeLaPlantilla(ActiveSelectionRange.Item(i)) Then sinFuera = sinFuera + 1
+    Next i
+    sinFuera = sinFuera - total
+    If sinFuera > 0 Then aviso = vbCrLf & "(" & sinFuera & " figura(s) seleccionada(s) están fuera de las placas y no se mandan.)"
     If MsgBox("De acuerdo a la colocación, ¿aceptas que así se realizarán los cortes?" & vbCrLf & vbCrLf & _
               "¿Estás seguro de que quieres guardar esto como el corte?" & vbCrLf & vbCrLf & _
-              "Piezas seleccionadas: " & piezas & " · Placa " & p(0) & aviso, vbYesNo + vbQuestion, "POS Láser") <> vbYes Then
+              "Piezas seleccionadas: " & total & IIf(usar.Count > 1, " en " & usar.Count & " placas/pedacerías:", ":") & vbCrLf & resumen & aviso, vbYesNo + vbQuestion, "POS Láser") <> vbYes Then
         Estado "No se mandó nada."
         Exit Sub
     End If
-    res = CarpetaPlantillas() & "/" & p(1) & "__acomodo-resultado.txt"
-    BorrarSiExiste res
-    ruta = Bandeja() & "/" & p(1) & "__acomodar__m" & p(2) & "__placa-" & p(0) & "__" & MarcaDeTiempo() & ".svg"
+    ' Un archivo por placa; el POS contesta con un resultado por archivo.
     On Error GoTo Fallo
-    ExportarMarcados ruta, marcados
+    For k = 1 To usar.Count
+        Set pl = usar.Item(k)
+        p = DatosDePlaca(pl)
+        Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
+        base = p(1) & "__acomodar__m" & p(2) & "__placa-" & p(0) & "__" & MarcaDeTiempo()
+        res = CarpetaPlantillas() & "/" & base & "__resultado.txt"
+        BorrarSiExiste res
+        ruta = Bandeja() & "/" & base & ".svg"
+        ExportarMarcados ruta, marcados
+        resultados = resultados & IIf(resultados = "", "", "|") & res
+    Next k
     Estado "Mandado. El POS revisa margen y separación…"
-    If Not EsperarArchivos(res, "", ESPERA_CORTA) Then
-        PonerEspera "acomodo", res, ""
+    If Not EsperarTodos(resultados, ESPERA_CORTA) Then
+        PonerEspera "acomodo", resultados, ""
         Exit Sub
     End If
-    TerminarAcomodo res
+    TerminarAcomodo resultados
     Exit Sub
 Fallo:
     Estado "No se pudo mandar: " & Err.Description
 End Sub
 
-' Muestra lo que contestó el POS del acomodo: en qué placa o pedacería quedó y cuántas piezas.
-Private Sub TerminarAcomodo(ByVal res As String)
-    Dim lineas As Collection, i As Long, a As String
-    Set lineas = LeerLineas(res)
-    For i = 1 To lineas.Count
-        a = a & lineas.Item(i) & vbCrLf
+' Espera a que lleguen todos los archivos (separados por |), hasta cierto tiempo.
+Private Function EsperarTodos(ByVal lista As String, ByVal segundos As Double) As Boolean
+    Dim t0 As Double, d As Double
+    t0 = Timer
+    Do
+        If CuantosLlegaron(lista) = UBound(Split(lista, "|")) + 1 Then
+            Esperar 0.3
+            EsperarTodos = True
+            Exit Function
+        End If
+        Esperar 0.5
+        d = Timer - t0
+        If d < 0 Then d = d + 86400
+    Loop While d < segundos
+    EsperarTodos = False
+End Function
+
+Private Function CuantosLlegaron(ByVal lista As String) As Long
+    Dim partes As Variant, i As Long, n As Long
+    partes = Split(lista, "|")
+    For i = 0 To UBound(partes)
+        If HayArchivo(CStr(partes(i))) Then n = n + 1
     Next i
+    CuantosLlegaron = n
+End Function
+
+' Muestra lo que contestó el POS del acomodo (uno por placa): en qué placa o pedacería quedó y cuántas piezas.
+Private Sub TerminarAcomodo(ByVal lista As String)
+    Dim lineas As Collection, i As Long, a As String, partes As Variant, k As Long
+    partes = Split(lista, "|")
+    For k = 0 To UBound(partes)
+        If HayArchivo(CStr(partes(k))) Then
+            Set lineas = LeerLineas(CStr(partes(k)))
+            For i = 1 To lineas.Count
+                a = a & lineas.Item(i) & vbCrLf
+            Next i
+        Else
+            a = a & "(Falta la respuesta de una placa: presiona «Ver respuesta del POS» en un momento.)" & vbCrLf
+        End If
+        If k < UBound(partes) Then a = a & vbCrLf
+    Next k
     Estado a
+End Sub
+
+' «Tomar seleccionados»: guarda las piezas seleccionadas (sin la plantilla de la placa).
+Private Sub cmdTomarSeleccion_Click()
+    If ClicEnCola() Then Exit Sub
+    If Not HaySeleccion() Then
+        Estado "Primero selecciona en el dibujo las piezas que vas a cortar."
+        Exit Sub
+    End If
+    TomarSeleccion
+    If CuantasTomadas() = 0 Then
+        Estado "Lo seleccionado es la placa (plantilla del POS). Selecciona tus piezas."
+    Else
+        Estado lblPiezasTomadas.Caption & vbCrLf & "Ahora elige el material y presiona Elegir espacio (solo se mandan estas)."
+    End If
+    mFinOcupado = Timer
+End Sub
+
+Private Sub TomarSeleccion()
+    Dim i As Long, s As Object, grupos As Long, textos As Long, otras As Long
+    Set mPiezas = New Collection
+    For i = 1 To ActiveSelectionRange.Count
+        Set s = ActiveSelectionRange.Item(i)
+        If Not EsDeLaPlantilla(s) Then
+            mPiezas.Add s
+            If EsGrupo(s) Then
+                grupos = grupos + 1
+            ElseIf s.Type = cdrTextShape Then
+                textos = textos + 1
+            Else
+                otras = otras + 1
+            End If
+        End If
+    Next i
+    If mPiezas.Count = 0 Then
+        lblPiezasTomadas.Caption = "Piezas tomadas: ninguna."
+    Else
+        lblPiezasTomadas.Caption = "Piezas tomadas: " & mPiezas.Count & " (" & grupos & " grupo(s), " & otras & " figura(s)" & IIf(textos > 0, ", " & textos & " texto(s)", "") & ")."
+    End If
+End Sub
+
+Private Function CuantasTomadas() As Long
+    CuantasTomadas = 0
+    If mPiezas Is Nothing Then Exit Function
+    CuantasTomadas = mPiezas.Count
+End Function
+
+' «Mostrar tomadas»: las vuelve a seleccionar en el dibujo para ver cuáles son.
+Private Sub cmdMostrarTomadas_Click()
+    Dim sr As Object, i As Long, faltan As Long
+    If CuantasTomadas() = 0 Then
+        Estado "No hay piezas tomadas. Selecciona tus piezas y presiona Tomar seleccionados."
+        Exit Sub
+    End If
+    On Error GoTo Fallo
+    Set sr = ActiveDocument.CreateShapeRange
+    For i = 1 To mPiezas.Count
+        On Error Resume Next
+        Err.Clear
+        sr.Add mPiezas.Item(i)
+        If Err.Number <> 0 Then faltan = faltan + 1
+        On Error GoTo Fallo
+    Next i
+    ActiveDocument.ClearSelection
+    If sr.Count > 0 Then sr.CreateSelection
+    Estado "Seleccionadas en el dibujo las " & sr.Count & " pieza(s) tomadas." & IIf(faltan > 0, vbCrLf & faltan & " ya no existen (¿las borraste?): vuelve a tomar las piezas.", "")
+    Exit Sub
+Fallo:
+    Estado "No pude seleccionarlas: " & Err.Description & ". Vuelve a tomar las piezas."
 End Sub
 
 ' El POS sigue trabajando: el panel suelta TraceDraw y la respuesta se recoge después.
@@ -1080,7 +1251,13 @@ Private Sub cmdVerRespuesta_Click()
         Estado "No hay nada esperando respuesta del POS."
         Exit Sub
     End If
-    If Not (HayArchivo(mEsperaA) Or HayArchivo(mEsperaB)) Then
+    Dim llegaron As Boolean
+    If mEspera = "acomodo" Then
+        llegaron = (CuantosLlegaron(mEsperaA) = UBound(Split(mEsperaA, "|")) + 1)
+    Else
+        llegaron = (HayArchivo(mEsperaA) Or HayArchivo(mEsperaB))
+    End If
+    If Not llegaron Then
         lleva = Timer - mEsperaT0
         If lleva < 0 Then lleva = lleva + 86400
         If lleva > 300 Then
@@ -1508,6 +1685,9 @@ Private Sub PonerPantalla(ByVal cual As String)
     cboFolioC.Visible = (cual = "corte")
     lblMaterialC.Visible = (cual = "corte")
     cboMaterialC.Visible = (cual = "corte")
+    cmdTomarSeleccion.Visible = (cual = "corte")
+    cmdMostrarTomadas.Visible = (cual = "corte")
+    lblPiezasTomadas.Visible = (cual = "corte")
     cmdNuevo.Visible = (cual = "corte")
     cmdElegirEspacio.Visible = (cual = "corte")
     lstOpciones.Visible = (cual = "corte")

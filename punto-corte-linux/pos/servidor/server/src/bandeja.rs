@@ -228,7 +228,8 @@ pub async fn procesar_archivo(st: &Estado, c: &Value, quien: &str) -> Resultado<
             )
             .await?;
             let archivo_id = reg["id"].as_i64().unwrap_or(0) as i32;
-            let placa_hint = como_i64(c.get("placa_id")).map(|p| p as i32).or(placa_plantilla).or(info.as_ref().and_then(|i| i.placa));
+            // La placa del nombre del archivo va antes que la primera del dibujo (puede haber varias).
+            let placa_hint = como_i64(c.get("placa_id")).map(|p| p as i32).or(info.as_ref().and_then(|i| i.placa)).or(placa_plantilla);
             let (acomodo_id, valida) = acomodo::acomodo_manual(&st, ticket_id, material_id, archivo_id, texto.as_bytes(), placa_hint, quien).await?;
             json!({ "accion": "acomodar", "ticket_id": ticket_id, "archivo": reg, "acomodo_id": acomodo_id, "valida": valida })
         }
@@ -292,6 +293,9 @@ pub async fn procesar_acomodos(st: &Estado) {
                 format!("✗ No se pudo guardar el acomodo de {folio}:\n{}", e.mensaje)
             }
         };
+        // Un resultado por archivo (con varias placas se mandan varios a la vez) y el de siempre por folio.
+        let base = nombre.strip_suffix(".svg").or_else(|| nombre.strip_suffix(".SVG")).unwrap_or(&nombre).to_string();
+        let _ = tokio::fs::write(carpeta.join(format!("{base}__resultado.txt")), texto.clone() + "\n").await;
         let _ = tokio::fs::write(carpeta.join(format!("{folio}__acomodo-resultado.txt")), texto + "\n").await;
     }
 }

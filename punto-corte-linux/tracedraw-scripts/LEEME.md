@@ -27,12 +27,21 @@ En la pantalla de inicio está la **carpeta bandeja del POS** (`archivos/bandeja
 
 ## Corte
 
+**Tomar seleccionados:** selecciona en el dibujo las piezas que vas a cortar y presiona **Tomar
+seleccionados**; el panel dice cuántas tomó. **Mostrar tomadas** las vuelve a seleccionar para que veas
+cuáles son. **Elegir espacio** manda **solo esas piezas** (nada más de la página: ni nombres, ni otros
+diseños). Si no tomaste nada, toma lo que esté seleccionado en ese momento.
+
 1. **Folio** primero (así la lista de materiales solo trae los del ticket).
 2. **Material**: los materiales de ese ticket.
 3. Una de dos:
    - **Nuevo (placa completa)**: dibuja la placa entera del material, con su color, para que acomodes encima.
    - **Elegir espacio**: selecciona tus piezas y presiónalo. El POS busca en la pedacería y placas de ese material los **3 mejores espacios** (primero la pedacería). Elige uno de la lista y **Usar este espacio**: se pone en el dibujo con el color del material y tus piezas ya acomodadas (reemplaza a las que seleccionaste; Ctrl+Z lo deshace).
-4. **Mandar acomodo al POS**: **selecciona las piezas** acomodadas sobre la placa y presiónalo. Te pregunta si de acuerdo a la colocación aceptas que así se realizarán los cortes (**Sí / No**); solo con *Sí* se manda. Lo seleccionado fuera de la placa no se manda. El POS revisa margen y separación y contesta en el mismo panel. Si cumple, aparta solo lo que ocupan las piezas; al cerrar el corte (ticket en Listo) eso se descuenta y lo que sobra queda como pedacería con su forma, para el siguiente trabajo.
+     - **Varias pedacerías**: si las piezas no caben juntas en una sola pedacería pero sí repartidas
+       (por ejemplo las de 10×10 en una y las de 5×5 en otra), aparece la opción *Varias pedacerías
+       12.1 + 12.2…* (la recomendada si de otro modo habría que usar una placa nueva). Al usarla se ponen esas
+       pedacerías una al lado de la otra, cada una con sus piezas.
+4. **Mandar acomodo al POS**: **selecciona las piezas** acomodadas sobre la placa y presiónalo. Te pregunta si de acuerdo a la colocación aceptas que así se realizarán los cortes (**Sí / No**); solo con *Sí* se manda. Lo seleccionado fuera de la placa no se manda. Si en la página hay **varias placas o pedacerías**, selecciona todas las piezas: se manda un corte por cada una (el aviso dice cuántas piezas van en cada placa) y la respuesta trae el resultado de cada una. El POS revisa margen y separación y contesta en el mismo panel. Si cumple, aparta solo lo que ocupan las piezas; al cerrar el corte (ticket en Listo) eso se descuenta y lo que sobra queda como pedacería con su forma, para el siguiente trabajo.
 
    - El mensaje de respuesta dice en qué **placa o pedacería** quedó y cuántas piezas. La pedacería
      lleva el número de la placa de la que salió (**12.1** = primera pedacería de la placa 12). Todo
