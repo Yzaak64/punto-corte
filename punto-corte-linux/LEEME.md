@@ -14,7 +14,10 @@ Se puede volver a correr: lo que ya está hecho lo salta. Pasos:
 4. Pone **Punto de corte** en el menú de aplicaciones.
 
 ## Uso
-- Abrir: «Punto de corte» en el menú, o `./punto-corte`. Menú **Servidor › Elegir servidor…** para
+- Pedacería: en cada material se configura desde qué medida un pedazo ya es merma (vacío = todo se
+  guarda). Cuando una pedacería lleva muchos días sin usarse (Configuración, 90 de fábrica) sale una
+  alerta con la lista para Conservar, pasar a Merma o Desechar (Acomodos y cortes › Pedacería sin usar).
+- Abrir: «Punto de corte» en el menú de aplicaciones o en el escritorio (si no está: `fish instalar-acceso.fish` una vez), o `./punto-corte`. Menú **Servidor › Elegir servidor…** para
   usar el POS de otra computadora o volver al de esta.
 - En el servidor, **Configuración › Celular** dice la dirección para el teléfono y las otras
   computadoras, y los datos de la carpeta compartida.

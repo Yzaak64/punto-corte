@@ -1,0 +1,41 @@
+<!-- ACOMODOS Y CORTES: lo que se mandó a cortar desde TraceDraw (o se acomodó en el POS) -->
+<section id="tab-acomodos" class="contenido-tab oculto">
+<div class="seccion-cabecera">
+<h2>Acomodos y cortes</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" class="btn-secundario" onclick="abrirRevisionPedaceria()">🧹 Pedacería sin usar</button>
+<button type="button" id="btn-recargar-acomodos" class="btn-secundario">↻ Actualizar</button>
+</div>
+</div>
+<p class="texto-suave">
+Cada envío de «Mandar acomodo» queda aquí: en qué placa o pedacería se cortó y cuántas piezas.
+La pedacería lleva el número de la placa de la que salió: <strong>12.1</strong> es la primera pedacería que salió de la placa 12,
+<strong>12.1.1</strong> la que salió de esa.
+</p>
+<div class="barra-filtros">
+<div>
+<label for="filtro-acomodos">Folio, cliente, material o número de placa</label>
+<input type="text" id="filtro-acomodos" placeholder="Ej. T-0012, MDF, 12.1…" autocomplete="off" />
+</div>
+<div>
+<label for="filtro-acomodos-estado">Estado</label>
+<select id="filtro-acomodos-estado">
+<option value="">Todos</option>
+<option value="propuesto">Por revisar</option>
+<option value="confirmado">Apartado (por cortar)</option>
+<option value="cortado">Cortado</option>
+<option value="cancelado">Cancelado</option>
+</select>
+</div>
+</div>
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr>
+<th>#</th><th>Fecha</th><th>Ticket</th><th>Material</th><th>Placa / pedacería</th><th>Piezas</th><th>Estado</th><th>Pedacería que salió</th>
+</tr>
+</thead>
+<tbody id="lista-acomodos"></tbody>
+</table>
+</div>
+</section>

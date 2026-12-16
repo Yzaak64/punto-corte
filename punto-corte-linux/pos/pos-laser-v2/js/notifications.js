@@ -119,6 +119,20 @@ function generarAlertasOperativasLocales() {
         }
     });
 
+    // 3. Pedacería sin usar: vuelve a avisar cada semana mientras haya pendientes por decidir.
+    const sinUso = (typeof revisionPedaceria !== "undefined" && revisionPedaceria?.lista) || [];
+    if (sinUso.length) {
+        const semana = Math.floor(Date.now() / (7 * 86400000));
+        alertas.push({
+            id: `pedaceria-sin-uso-${semana}-${sinUso.length}`,
+            titulo: `🧹 ${sinUso.length} pedacería(s) sin usar hace más de ${revisionPedaceria.dias} días`,
+            detalle: "Decide qué se conserva, qué pasa a merma y qué se desecha.",
+            nivel: "amarillo",
+            accion: "abrirRevisionPedaceria()",
+            accion_texto: "Revisar",
+        });
+    }
+
     return alertas;
 }
 
@@ -137,6 +151,8 @@ function renderizarNotificaciones() {
             titulo: n.titulo || n.mensaje || "Aviso del sistema",
             detalle: n.detalle || "",
             nivel: n.nivel || "azul",
+            accion: n.accion || "",
+            accion_texto: n.accion_texto || "",
             leida: Boolean(n.leida) || leidas.has(id),
         };
     });
@@ -161,6 +177,7 @@ function renderizarNotificaciones() {
         <li style="opacity:${n.leida ? "0.6" : "1"};">
         <span class="badge ${escaparHtml(n.nivel)}">${escaparHtml(n.titulo)}</span>
         ${n.detalle ? `<span>${escaparHtml(n.detalle)}</span>` : ""}
+        ${n.accion ? `<button type="button" class="btn-primario btn-sm" onclick="${n.accion}">${escaparHtml(n.accion_texto || "Abrir")}</button>` : ""}
         ${
             !n.leida
             ? `<button type="button" class="btn-secundario btn-sm" onclick="marcarNotificacionLeida('${escaparHtml(n.id)}')">✓ Leída</button>`
@@ -198,6 +215,7 @@ async function cargarNotificaciones() {
                 const data = await res.json();
                 notificacionesCache = Array.isArray(data) ? data : data.notificaciones || [];
             }
+            if (typeof cargarPedaceriaSinUso === "function") await cargarPedaceriaSinUso();
         }
     } catch (_) {}
     renderizarNotificaciones();

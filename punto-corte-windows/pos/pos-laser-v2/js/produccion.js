@@ -326,7 +326,7 @@ async function refrescarPlacas() {
           .map(
             (p) => `<div class="tarjeta-placa">
               ${miniaturaPlaca(p)}
-              <div><strong>${p.tipo === "retazo" ? "Retazo" : "Placa"} #${p.id}</strong> · ${Math.round(p.ancho_mm)}×${Math.round(p.alto_mm)} mm</div>
+              <div><strong>${p.tipo === "retazo" ? "Pedacería" : "Placa"} ${escaparHtml(p.etiqueta || "#" + p.id)}</strong> · ${Math.round(p.ancho_mm)}×${Math.round(p.alto_mm)} mm</div>
               <div class="texto-suave">útil ${Math.round(Number(p.area_util_mm2) / 100)} cm² · ${p.estado}${p.ticket_reserva ? ` para ${escaparHtml(p.ticket_reserva)}` : ""}</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                 <button type="button" class="btn-secundario btn-sm" onclick="verHistorialPlaca(${p.id})">🕘 Historial</button>
@@ -570,6 +570,7 @@ const DESCRIPCION_GENERALES = {
   cargo_minimo: ["Cargo mínimo por trabajo ($)", "number"],
   costo_minuto_laser: ["Costo por minuto de láser ($)", "number"],
   cobrar_tiempo_laser: ["Sumar tiempo de láser al estimado (true/false)", "text"],
+  pedaceria_dias_sin_uso: ["Revisar pedacería que lleve estos días sin usarse (0 = no avisar)", "number"],
 };
 
 async function pintarCelular() {

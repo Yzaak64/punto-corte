@@ -43,7 +43,7 @@ if test -z (bd_psql -d $BD_NOMBRE -qAtc "SELECT to_regclass('public.tickets')")
     or aviso "No se pudieron crear las tablas. Revisa $BD_DIR/esquema.log"
 end
 # Antes de aplicar cambios de una versión nueva, un respaldo de cómo estaba (respaldos/antes-de-actualizar/).
-set -l VERSION_ESQUEMA 017
+set -l VERSION_ESQUEMA 019
 set -l version_actual (cat $BD_DIR/version-esquema.txt 2>/dev/null)
 if test "$version_actual" != $VERSION_ESQUEMA
     set -l hay_datos (bd_psql -d $BD_NOMBRE -qAtc "SELECT count(*) FROM tickets" 2>/dev/null)
@@ -62,6 +62,8 @@ and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/014_apartado_
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/015_color_material_y_tracedraw.sql >/dev/null 2>>$BD_DIR/esquema.log
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/016_historial_placas.sql >/dev/null 2>>$BD_DIR/esquema.log
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/017_bajas_de_placas.sql >/dev/null 2>>$BD_DIR/esquema.log
+and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/018_costos_separados_y_etiqueta_placas.sql >/dev/null 2>>$BD_DIR/esquema.log
+and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/019_merma_por_material_y_revision_pedaceria.sql >/dev/null 2>>$BD_DIR/esquema.log
 and echo $VERSION_ESQUEMA >$BD_DIR/version-esquema.txt
 or aviso "No se pudo actualizar la base. Revisa $BD_DIR/esquema.log"
 

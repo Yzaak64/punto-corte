@@ -28,6 +28,8 @@ pub static TICKETS: Entidad = Entidad {
         campo(&["monto_pagado"], "monto_pagado", Numero),
         campo(&["disenador", "responsable_diseno"], "responsable_diseno", Texto),
         campo(&["operador", "responsable_corte"], "responsable_corte", Texto),
+        campo(&["costo_corte"], "costo_corte", Numero),
+        campo(&["costo_diseno"], "costo_diseno", Numero),
         campo(&["mano_obra"], "mano_obra", Numero),
         campo(&["notas"], "notas", Texto),
         campo(&["carpeta"], "carpeta", Texto),

@@ -302,6 +302,15 @@ Begin VB.Form frmPOS
       Width           =   3290
       Visible         =   0   'False
    End
+   Begin VB.CommandButton cmdVerRespuesta 
+      Caption         =   "Ver respuesta del POS"
+      ToolTipText     =   "Si el POS tardó, aquí se recoge su respuesta (sin bloquear TraceDraw mientras tanto)"
+      Height          =   420
+      Left            =   240
+      Top             =   4710
+      Width           =   6700
+      Visible         =   0   'False
+   End
    Begin VB.CommandButton cmdRegresar3 
       Caption         =   "Regresar"
       Height          =   420
@@ -528,6 +537,16 @@ Private mOpciones As Collection
 Private mOriginales As Collection
 ' Lo que se iba a mandar cuando faltaron colores: tentativo, elegir o acomodo.
 Private mPendiente As String
+' Respuesta del POS que todavía no llega («elegir» o «acomodo») y sus archivos.
+Private mEspera As String
+Private mEsperaA As String
+Private mEsperaB As String
+Private mEsperaT0 As Double
+' Cuándo terminó el último botón largo: los clics que TraceDraw guardó mientras tanto se ignoran.
+Private mFinOcupado As Double
+' La última revisión convirtió textos a curvas (hay que volver a tomar las figuras).
+Private mConvirtio As Boolean
+Const ESPERA_CORTA As Double = 15
 Private mSinRevisar As Boolean
 Private mFaltantes As Collection
 ' Configuración de materiales: líneas C del POS y valores generales.
@@ -880,6 +899,12 @@ Fallo:
 End Sub
 
 Private Sub cmdElegirEspacio_Click()
+    If ClicEnCola() Then Exit Sub
+    HacerElegirEspacio
+    mFinOcupado = Timer
+End Sub
+
+Private Sub HacerElegirEspacio()
     Dim folio As String, k As Long, matId As String, carpeta As String, opc As String, errf As String
     Dim t0 As Double, lineas As Collection, i As Long, p As Variant, tipo As String, a As String
     folio = FolioDe(cboFolioC)
@@ -909,13 +934,20 @@ Private Sub cmdElegirEspacio_Click()
     On Error GoTo Fallo
     ExportarEtiquetado Bandeja() & "/" & folio & "__elegir__m" & matId & "__" & MarcaDeTiempo() & ".svg", True
     Estado "Buscando el mejor espacio en " & cboMaterialC.Text & "…"
-    t0 = Timer
-    Do
-        Esperar 0.5
-        If Dir(opc) <> "" Or Dir(errf) <> "" Then Exit Do
-        If Timer - t0 > 90 Or Timer < t0 Then Exit Do
-    Loop
-    If Dir(errf) <> "" Then
+    If Not EsperarArchivos(opc, errf, ESPERA_CORTA) Then
+        PonerEspera "elegir", opc, errf
+        Exit Sub
+    End If
+    TerminarElegir opc, errf
+    Exit Sub
+Fallo:
+    Estado "No se pudo: " & Err.Description
+End Sub
+
+' Pone en la lista las opciones que contestó el POS (o su error).
+Private Sub TerminarElegir(ByVal opc As String, ByVal errf As String)
+    Dim lineas As Collection, i As Long, p As Variant, tipo As String, a As String
+    If HayArchivo(errf) Then
         Set lineas = LeerLineas(errf)
         a = ""
         For i = 1 To lineas.Count
@@ -924,11 +956,10 @@ Private Sub cmdElegirEspacio_Click()
         Estado a
         Exit Sub
     End If
-    If Dir(opc) = "" Then
+    If Not HayArchivo(opc) Then
         Estado "El POS no contestó. ¿Está abierto? Revisa que la carpeta bandeja sea la del POS."
         Exit Sub
     End If
-    Esperar 0.3
     Set lineas = LeerLineas(opc)
     For i = 1 To lineas.Count
         p = Split(lineas.Item(i), "|")
@@ -940,9 +971,6 @@ Private Sub cmdElegirEspacio_Click()
     Next i
     If mOpciones.Count > 0 Then lstOpciones.ListIndex = 0
     Estado "Elige un espacio de la lista y presiona Usar este espacio."
-    Exit Sub
-Fallo:
-    Estado "No se pudo: " & Err.Description
 End Sub
 
 Private Sub cmdUsarOpcion_Click()
@@ -969,6 +997,12 @@ Fallo:
 End Sub
 
 Private Sub cmdAcomodo_Click()
+    If ClicEnCola() Then Exit Sub
+    HacerAcomodo
+    mFinOcupado = Timer
+End Sub
+
+Private Sub HacerAcomodo()
     Dim pl As Object, p As Variant, marcados As Collection, ruta As String, res As String, t0 As Double, lineas As Collection, i As Long, a As String
     If Not HayColorMaterial() Then Exit Sub
     Set pl = FiguraPlaca(ActivePage.Shapes)
@@ -994,6 +1028,8 @@ Private Sub cmdAcomodo_Click()
         Exit Sub
     End If
     If Not RevisarAntesDeMandar(marcados, "acomodo") Then Exit Sub
+    ' Si se convirtieron textos, las figuras cambiaron: se vuelven a tomar.
+    If mConvirtio Then Set marcados = SeleccionSobrePlaca(pl, piezas, fuera)
     If fuera > 0 Then aviso = vbCrLf & vbCrLf & "(" & fuera & " figura(s) seleccionada(s) están fuera de la placa y no se mandan.)"
     If MsgBox("De acuerdo a la colocación, ¿aceptas que así se realizarán los cortes?" & vbCrLf & vbCrLf & _
               "¿Estás seguro de que quieres guardar esto como el corte?" & vbCrLf & vbCrLf & _
@@ -1007,26 +1043,66 @@ Private Sub cmdAcomodo_Click()
     On Error GoTo Fallo
     ExportarMarcados ruta, marcados
     Estado "Mandado. El POS revisa margen y separación…"
-    t0 = Timer
-    Do
-        Esperar 0.5
-        If Dir(res) <> "" Then Exit Do
-        If Timer - t0 > 90 Or Timer < t0 Then Exit Do
-    Loop
-    If Dir(res) = "" Then
-        Estado "Mandado a la bandeja. El POS todavía no contesta: revisa en el POS › Bandeja."
+    If Not EsperarArchivos(res, "", ESPERA_CORTA) Then
+        PonerEspera "acomodo", res, ""
         Exit Sub
     End If
-    Esperar 0.3
+    TerminarAcomodo res
+    Exit Sub
+Fallo:
+    Estado "No se pudo mandar: " & Err.Description
+End Sub
+
+' Muestra lo que contestó el POS del acomodo: en qué placa o pedacería quedó y cuántas piezas.
+Private Sub TerminarAcomodo(ByVal res As String)
+    Dim lineas As Collection, i As Long, a As String
     Set lineas = LeerLineas(res)
     For i = 1 To lineas.Count
         a = a & lineas.Item(i) & vbCrLf
     Next i
     Estado a
-    Exit Sub
-Fallo:
-    Estado "No se pudo mandar: " & Err.Description
 End Sub
+
+' El POS sigue trabajando: el panel suelta TraceDraw y la respuesta se recoge después.
+Private Sub PonerEspera(ByVal cual As String, ByVal a As String, ByVal b As String)
+    mEspera = cual
+    mEsperaA = a
+    mEsperaB = b
+    mEsperaT0 = Timer
+    Estado "Mandado. El POS sigue trabajando (Nestbolt puede tardar)." & vbCrLf & _
+           "Puedes seguir con tu diseño; en un momento presiona «Ver respuesta del POS»."
+End Sub
+
+Private Sub cmdVerRespuesta_Click()
+    Dim lleva As Double
+    If ClicEnCola() Then Exit Sub
+    If mEspera = "" Then
+        Estado "No hay nada esperando respuesta del POS."
+        Exit Sub
+    End If
+    If Not (HayArchivo(mEsperaA) Or HayArchivo(mEsperaB)) Then
+        lleva = Timer - mEsperaT0
+        If lleva < 0 Then lleva = lleva + 86400
+        If lleva > 300 Then
+            Estado "Van " & Int(lleva / 60) & " min sin respuesta del POS. Revisa que esté abierto y que la carpeta bandeja sea la del POS (POS › Bandeja)."
+        Else
+            Estado "Todavía no contesta el POS (lleva " & Int(lleva) & " s). Vuelve a presionar «Ver respuesta del POS» en un momento."
+        End If
+        Exit Sub
+    End If
+    Esperar 0.3
+    If mEspera = "elegir" Then TerminarElegir mEsperaA, mEsperaB Else TerminarAcomodo mEsperaA
+    mEspera = ""
+    mFinOcupado = Timer
+End Sub
+
+' Un clic que TraceDraw guardó mientras el panel trabajaba llega justo al terminar: se ignora,
+' para que un botón presionado varias veces no vuelva a empezar la misma tarea.
+Private Function ClicEnCola() As Boolean
+    Dim d As Double
+    d = Timer - mFinOcupado
+    ClicEnCola = (mFinOcupado > 0 And d >= 0 And d < 0.6)
+End Function
 
 ' ---------------------------------------------------------------- colores
 
@@ -1163,7 +1239,38 @@ Private Function RevisarAntesDeMandar(ByVal figuras As Object, ByVal accion As S
     End If
     Set sinOp = CreateObject("Scripting.Dictionary")
     Set cuenta = CreateObject("Scripting.Dictionary")
+    mConvirtio = False
     AnalizarColores figuras, sinOp, cuenta, textos
+    ' Los textos el POS no los puede medir ni cortar: se ofrecen convertir a curvas.
+    If textos > 0 Then
+        r = MsgBox(textos & " texto(s) sin convertir a curvas: el POS no los puede medir ni cortar como texto." & vbCrLf & vbCrLf & _
+                   "Sí: convertirlos a curvas ahora y seguir (Ctrl+Z lo deshace)" & vbCrLf & _
+                   "No: mandar sin esos textos" & vbCrLf & _
+                   "Cancelar: no mandar", vbYesNoCancel + vbQuestion, "POS Láser")
+        If r = vbCancel Then
+            RevisarAntesDeMandar = False
+            Estado "No se mandó nada."
+            Exit Function
+        End If
+        If r = vbYes Then
+            Dim fallas As Long, hechos As Long
+            fallas = 0
+            hechos = ConvertirTextos(figuras, fallas)
+            If fallas > 0 Then
+                MsgBox "TraceDraw no pudo convertir " & fallas & " texto(s)." & vbCrLf & _
+                       "Selecciónalos, conviértelos a curvas a mano (menú Objeto) y vuelve a mandar.", vbExclamation, "POS Láser"
+                RevisarAntesDeMandar = False
+                Estado "Falta convertir " & fallas & " texto(s) a curvas."
+                Exit Function
+            End If
+            mConvirtio = (hechos > 0)
+            Set sinOp = CreateObject("Scripting.Dictionary")
+            Set cuenta = CreateObject("Scripting.Dictionary")
+            textos = 0
+            AnalizarColores figuras, sinOp, cuenta, textos
+        End If
+        textos = 0
+    End If
     Set mats = ColoresDeMateriales()
     Set vistos = CreateObject("Scripting.Dictionary")
     JuntarColores figuras, vistos
@@ -1354,17 +1461,12 @@ Private Sub cmdGuardarM_Click()
     Print #f, "segundos_acomodo=" & Trim(txtSegundosM.Text)
     Close #f
     Estado "Guardando en el POS…"
-    t0 = Timer
-    Do
-        Esperar 0.5
-        If Dir(res) <> "" Then Exit Do
-        If Timer - t0 > 30 Or Timer < t0 Then Exit Do
-    Loop
-    If Dir(res) = "" Then
-        Estado "El POS no contestó. ¿Está abierto?"
+    If Not EsperarArchivos(res, "", ESPERA_CORTA) Then
+        Estado "El POS no contestó todavía. ¿Está abierto? Si sí, la configuración se guarda en cuanto la lea."
+        mFinOcupado = Timer
         Exit Sub
     End If
-    Esperar 0.3
+    mFinOcupado = Timer
     Set lineas = LeerLineas(res)
     If lineas.Count > 0 Then Estado lineas.Item(1)
     CargarDatos
@@ -1411,6 +1513,7 @@ Private Sub PonerPantalla(ByVal cual As String)
     lstOpciones.Visible = (cual = "corte")
     cmdUsarOpcion.Visible = (cual = "corte")
     cmdAcomodo.Visible = (cual = "corte")
+    cmdVerRespuesta.Visible = (cual = "corte")
     cmdRegresar3.Visible = (cual = "corte")
     cmdSalir3.Visible = (cual = "corte")
     lblFaltantes.Visible = (cual = "faltantes")

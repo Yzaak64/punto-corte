@@ -19,6 +19,8 @@ if [ -f "$DEST/instalar.sh" ]; then
     cp -a "$ORIGEN/." "$DEST/" || { echo "✗ No se pudo copiar a $DEST"; exit 1; }
     chmod +x "$DEST/punto-corte" "$DEST/pos/servidor/bin/server" "$DEST/nestbolt/bin/nestbolt" "$DEST"/*.sh "$DEST"/*.fish 2>/dev/null
     [ -f "$HOME/.config/punto-corte/carpeta.conf" ] && fish "$DEST/montar-carpeta.fish" --auto
+    # Acceso en el menú de aplicaciones y el escritorio (si no estaba, o apunta a otra carpeta).
+    grep -qs "Exec=\"$DEST/punto-corte\"" "$HOME/.local/share/applications/punto-corte.desktop" || fish "$DEST/instalar-acceso.fish" >/dev/null 2>&1
     [ $servicio = 1 ] && systemctl --user start pos-laser && echo "✓ Servidor encendido."
     echo "✓ Actualizado. Abre «Punto de corte» desde el menú."
     exit 0

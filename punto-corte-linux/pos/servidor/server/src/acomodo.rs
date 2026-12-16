@@ -168,16 +168,35 @@ impl Placa {
 }
 
 async fn placas_candidatas(st: &Estado, material_id: i32, ticket_id: i32) -> Resultado<Vec<Placa>> {
+    placas_candidatas_que_caben(st, material_id, ticket_id, 0.0, 0.0, 0.0).await
+}
+
+/// Placas y pedacería donde las piezas podrían caber (área y medidas), de la más chica a la más
+/// grande. Se descarta en la base ANTES del límite: así, aunque haya cientos de recortes chicos,
+/// siempre se revisan los que sí sirven.
+async fn placas_candidatas_que_caben(
+    st: &Estado,
+    material_id: i32,
+    ticket_id: i32,
+    area_min: f64,
+    lado_mayor: f64,
+    lado_menor: f64,
+) -> Resultado<Vec<Placa>> {
     let filas = sqlx::query(
         "SELECT id, tipo, ancho_mm::float8 AS ancho, alto_mm::float8 AS alto, contorno, zonas_cortadas, zonas_grabadas,
                 zonas_apartadas, area_util_mm2::float8 AS area
          FROM placas
          WHERE material_id = $1 AND (estado = 'disponible' OR (estado = 'reservada' AND reservada_ticket_id = $2))
            AND ancho_mm > 0 AND alto_mm > 0 AND area_util_mm2 > 0
+           AND area_util_mm2 >= $3
+           AND GREATEST(ancho_mm, alto_mm) >= $4 AND LEAST(ancho_mm, alto_mm) >= $5
          ORDER BY area_util_mm2, id LIMIT 60",
     )
     .bind(material_id)
     .bind(ticket_id)
+    .bind(area_min)
+    .bind(lado_mayor)
+    .bind(lado_menor)
     .fetch_all(&st.pool)
     .await?;
     Ok(filas.iter().map(Placa::de_fila).collect())
@@ -197,13 +216,25 @@ async fn placa_por_id(st: &Estado, id: i32) -> Resultado<Placa> {
 
 // ---------------------------------------------------------------- Nestbolt
 
+/// Tiempo máximo de una corrida de Nestbolt. Sin límite, un archivo que Nestbolt no termina de
+/// resolver dejaba detenida la bandeja entera: ningún otro pedido de TraceDraw recibía respuesta.
+const NESTBOLT_MAX_SEG: u64 = 180;
+
 async fn ejecutar(st: &Estado, args: &[&str], carpeta: &RutaFs) -> Resultado<(bool, String)> {
-    let salida = crate::proceso::tokio_sin_ventana(&mut tokio::process::Command::new(&st.cfg.nestbolt_bin))
+    let hijo = crate::proceso::tokio_sin_ventana(&mut tokio::process::Command::new(&st.cfg.nestbolt_bin))
         .args(args)
         .current_dir(carpeta)
-        .output()
-        .await
-        .map_err(|e| ApiError::interno(format!("No se pudo ejecutar Nestbolt ({}): {e}", st.cfg.nestbolt_bin.display())))?;
+        .kill_on_drop(true)
+        .output();
+    let salida = match tokio::time::timeout(std::time::Duration::from_secs(NESTBOLT_MAX_SEG), hijo).await {
+        Ok(r) => r.map_err(|e| ApiError::interno(format!("No se pudo ejecutar Nestbolt ({}): {e}", st.cfg.nestbolt_bin.display())))?,
+        Err(_) => {
+            return Err(ApiError::solicitud(format!(
+                "Nestbolt tardó más de {} minutos y se detuvo. Revisa que las piezas sean curvas cerradas (sin textos ni imágenes) y vuelve a mandarlo.",
+                NESTBOLT_MAX_SEG / 60
+            )))
+        }
+    };
     let texto = format!("{}{}", String::from_utf8_lossy(&salida.stdout), String::from_utf8_lossy(&salida.stderr));
     Ok((salida.status.success(), texto))
 }
@@ -603,10 +634,10 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
     let (mayor, menor) = diseno.piezas.iter().fold((0.0f64, 0.0f64), |(a, b), pz| (a.max(pz.caja.ancho.max(pz.caja.alto)), b.max(pz.caja.ancho.min(pz.caja.alto))));
 
     // Candidatas: pedacería y placas usadas (de menor a mayor) y luego placas nuevas.
-    let todas = placas_candidatas(st, material_id, ticket_id).await?;
+    let todas = placas_candidatas_que_caben(st, material_id, ticket_id, area_piezas * 1.02, mayor, menor).await?;
     if todas.is_empty() {
         return Err(ApiError::solicitud(format!(
-            "{nombre_material} no tiene placas ni pedacería registradas en el POS (todo está en 0 o apartado). Registra la compra o agrega una pedacería a mano en el material › Placas y pedacería."
+            "Las piezas no caben en ninguna placa ni pedacería disponible de {nombre_material} (o no hay registradas). Registra una compra o agrega una pedacería a mano en el material › Placas y pedacería."
         )));
     }
     let cabe = |c: &Placa| c.area_util >= area_piezas * 1.02 && c.ancho.max(c.alto) >= mayor && c.ancho.min(c.alto) >= menor;
@@ -614,14 +645,29 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
     orden.extend(todas.iter().filter(|c| !c.usada() && cabe(c)).take(1).cloned());
     let rapido = Parametros { margen_borde_mm: p.margen_borde_mm, separacion_mm: p.separacion_mm, rotaciones: p.rotaciones.clone(), segundos: p.segundos.min(4.0) };
     let mut opciones: Vec<(Placa, Value)> = Vec::new();
-    for c in orden.iter().take(8) {
+    // De dos en dos (Nestbolt usa mucho procesador: más a la vez haría lenta la computadora).
+    let lista: Vec<Placa> = orden.iter().take(8).cloned().collect();
+    for par in lista.chunks(2) {
         if opciones.len() >= 3 {
             break;
         }
-        let etapa = format!("op{}", c.id);
-        if let Some((layout, _, _)) = anidar(st, &trabajo, &etapa, &piezas, &[c.hoja_nestbolt()], &rapido, "all").await? {
-            if layout["placements"].as_array().map(|a| a.len()).unwrap_or(0) >= piezas.len() {
-                opciones.push((c.clone(), layout));
+        let probar = |c: &Placa| {
+            let etapa = format!("op{}", c.id);
+            let hoja = c.hoja_nestbolt();
+            let (trabajo, piezas, rapido) = (&trabajo, &piezas, &rapido);
+            async move { anidar(st, trabajo, &etapa, piezas, &[hoja], rapido, "all").await }
+        };
+        let resultados = if par.len() == 2 {
+            let (r0, r1) = tokio::join!(probar(&par[0]), probar(&par[1]));
+            vec![(par[0].clone(), r0), (par[1].clone(), r1)]
+        } else {
+            vec![(par[0].clone(), probar(&par[0]).await)]
+        };
+        for (c, r) in resultados {
+            if let Some((layout, _, _)) = r? {
+                if opciones.len() < 3 && layout["placements"].as_array().map(|a| a.len()).unwrap_or(0) >= piezas.len() {
+                    opciones.push((c, layout));
+                }
             }
         }
     }
@@ -660,8 +706,10 @@ pub async fn recomendar(st: &Estado, ticket_id: i32, material_id: i32, archivo_i
         let tipo = if placa.tipo == "retazo" { "pedaceria" } else if placa.usada() { "placa-usada" } else { "placa-nueva" };
         let nombre = format!("{prefijo}{}-{tipo}{}__{}.svg", i + 1, if i == 0 { "-recomendada" } else { "" }, codigo_placa(placa.id));
         tokio::fs::write(carpeta.join(&nombre), svg).await?;
+        // Lo que ve el panel: la etiqueta de la placa (12) o de la pedacería (12.1: salió de la placa 12).
+        let etiqueta: String = sqlx::query_scalar("SELECT etiqueta_placa($1)").bind(placa.id).fetch_one(&st.pool).await.unwrap_or_else(|_| codigo_placa(placa.id));
         res.push(json!({
-            "opcion": i + 1, "archivo": nombre, "placa_id": placa.id, "codigo": codigo_placa(placa.id), "tipo": tipo,
+            "opcion": i + 1, "archivo": nombre, "placa_id": placa.id, "codigo": etiqueta, "tipo": tipo,
             "area_util_cm2": (placa.area_util / 100.0).round(), "sobrante_cm2": ((placa.area_util - area_piezas) / 100.0).round(),
         }));
     }
@@ -1192,11 +1240,42 @@ struct PlanPlaca {
     area_util_restante: f64,
 }
 
-/// ¿Vale la pena guardar como pedacería un pedazo suelto? Lo muy chico se propone como merma
-/// (se puede cambiar en el cierre).
-fn sirve_como_pedaceria(anillos: &Anillos, area: f64) -> bool {
-    let caja = geometria::caja_anillos(anillos);
-    area >= 2500.0 && caja.map(|c| c.ancho.min(c.alto) >= 30.0).unwrap_or(false)
+/// Medida a partir de la cual un pedazo de este material ya es merma (se configura en cada
+/// material; vacío = todo se guarda como pedacería: hay materiales caros donde lo chico sirve).
+#[derive(Clone, Copy, Default)]
+struct UmbralMerma {
+    lado_mm: Option<f64>,
+    area_mm2: Option<f64>,
+}
+
+async fn umbral_merma(st: &Estado, material_id: i32) -> UmbralMerma {
+    let fila = sqlx::query("SELECT tamano_merma_mm::float8 AS lado, merma_area_cm2::float8 AS area FROM materiales WHERE id = $1")
+        .bind(material_id)
+        .fetch_optional(&st.pool)
+        .await
+        .ok()
+        .flatten();
+    match fila {
+        Some(f) => UmbralMerma {
+            lado_mm: f.get::<Option<f64>, _>("lado").filter(|v| *v > 0.0),
+            area_mm2: f.get::<Option<f64>, _>("area").filter(|v| *v > 0.0).map(|v| v * 100.0),
+        },
+        None => UmbralMerma::default(),
+    }
+}
+
+/// ¿Se guarda como pedacería un pedazo suelto, o se propone como merma? (se puede cambiar en el cierre).
+fn sirve_como_pedaceria(anillos: &Anillos, area: f64, u: UmbralMerma) -> bool {
+    if area <= 0.0 {
+        return false;
+    }
+    if u.area_mm2.map(|a| area < a).unwrap_or(false) {
+        return false;
+    }
+    match (u.lado_mm, geometria::caja_anillos(anillos)) {
+        (Some(l), Some(c)) => c.ancho.min(c.alto) >= l,
+        _ => true,
+    }
 }
 
 struct PiezaSuelta {
@@ -1219,6 +1298,7 @@ async fn planear_cierre(st: &Estado, id: i32) -> Resultado<(PlanCierre, i32, i32
     }
     let layout: Value = sqlx::query_scalar("SELECT layout FROM acomodos WHERE id = $1").bind(id).fetch_one(&st.pool).await?;
     let ctx = cargar_contexto(st, &trabajo, archivo_id.unwrap_or(0)).await?;
+    let umbral = umbral_merma(st, material_id).await;
     let mut plan = PlanCierre { placas: Vec::new() };
     for (placa, cols) in colocaciones_por_placa(st, &ctx, &layout).await? {
         let mut huellas: Anillos = Vec::new();
@@ -1260,7 +1340,7 @@ async fn planear_cierre(st: &Estado, id: i32) -> Resultado<(PlanCierre, i32, i32
                     sueltas.push(PiezaSuelta {
                         id: format!("h{indice}-{k}-{j}"),
                         origen: "hueco",
-                        guardar_por_defecto: sirve_como_pedaceria(&comp, area),
+                        guardar_por_defecto: sirve_como_pedaceria(&comp, area, umbral),
                         area,
                         grabadas: Vec::new(),
                         anillos: comp,
@@ -1284,7 +1364,7 @@ async fn planear_cierre(st: &Estado, id: i32) -> Resultado<(PlanCierre, i32, i32
             sueltas.push(PiezaSuelta {
                 id: format!("p{}-{k}", placa.id),
                 origen: "placa",
-                guardar_por_defecto: sirve_como_pedaceria(&comp, area),
+                guardar_por_defecto: sirve_como_pedaceria(&comp, area, umbral),
                 area,
                 anillos: comp,
                 grabadas: Vec::new(),
@@ -1662,4 +1742,106 @@ pub async fn restaurar_placa(State(st): State<Estado>, Path(id): Path<i32>) -> R
     tx.commit().await?;
     actualizar_placa(&st, id).await?;
     Ok(Json(json!({ "id": id })))
+}
+
+// ---------------------------------------------------------------- lista de acomodos (apartado «Acomodos y cortes»)
+
+#[derive(serde::Deserialize)]
+pub struct FiltroAcomodos {
+    pub buscar: Option<String>,
+    pub limite: Option<i64>,
+}
+
+/// GET /api/acomodos?buscar=&limite= — lo que se mandó a cortar: ticket, material, en qué placa o
+/// pedacería (con su etiqueta: 12, 12.1, 12.1.1), cuántas piezas, estado y la pedacería que salió.
+pub async fn listar_acomodos(
+    State(st): State<Estado>,
+    axum::extract::Query(f): axum::extract::Query<FiltroAcomodos>,
+) -> Resultado<Json<Vec<Value>>> {
+    let buscar = f.buscar.map(|b| b.trim().to_string()).filter(|b| !b.is_empty());
+    let limite = f.limite.unwrap_or(300).clamp(1, 2000);
+    let filas = sqlx::query(
+        "SELECT jsonb_build_object(
+            'id', a.id, 'fecha', to_char(a.creado_en, 'YYYY-MM-DD HH24:MI'), 'estado', a.estado, 'origen', a.origen,
+            'ticket_id', t.id, 'folio', t.folio, 'cliente', t.cliente_nombre, 'material', m.nombre,
+            'placa_id', pl.id, 'placa_tipo', pl.tipo, 'etiqueta', etiqueta_placa(pl.id),
+            'placa_padre_id', pl.placa_padre_id,
+            'ancho_mm', pl.ancho_mm, 'alto_mm', pl.alto_mm,
+            'piezas', COALESCE(CASE WHEN jsonb_typeof(a.layout->'placements') = 'array' THEN jsonb_array_length(a.layout->'placements') END,
+                               (a.medidas->>'piezas_svg')::int, 0),
+            'valida', (a.validacion->>'valida')::boolean,
+            'minutos_estimados', a.minutos_estimados, 'minutos_reales', a.minutos_reales,
+            'maquina', mq.nombre,
+            'pedaceria', COALESCE((
+                SELECT jsonb_agg(jsonb_build_object('id', h.id, 'etiqueta', etiqueta_placa(h.id), 'estado', h.estado,
+                                                    'area_cm2', round((h.area_util_mm2 / 100)::numeric, 1)) ORDER BY h.id)
+                FROM placas h WHERE h.placa_padre_id = pl.id AND h.ticket_origen_id = a.ticket_id), '[]'::jsonb)
+         ) AS fila
+         FROM acomodos a
+         JOIN tickets t ON t.id = a.ticket_id
+         JOIN materiales m ON m.id = a.material_id
+         LEFT JOIN placas pl ON pl.id = COALESCE(a.placa_elegida_id, a.placas_ids[1])
+         LEFT JOIN maquinas mq ON mq.id = a.maquina_id
+         WHERE ($1::text IS NULL OR t.folio ILIKE '%' || $1 || '%' OR COALESCE(t.cliente_nombre, '') ILIKE '%' || $1 || '%'
+                OR m.nombre ILIKE '%' || $1 || '%' OR etiqueta_placa(pl.id) = $1 OR a.id::text = $1)
+         ORDER BY a.id DESC
+         LIMIT $2",
+    )
+    .bind(&buscar)
+    .bind(limite)
+    .fetch_all(&st.pool)
+    .await?;
+    Ok(Json(filas.iter().map(|r| r.get::<Value, _>("fila")).collect()))
+}
+
+/// Para el mensaje que recibe TraceDraw: «la placa 12» o «la pedacería 12.1» y cuántas piezas.
+pub async fn describir_acomodo(st: &Estado, id: i32) -> String {
+    let fila = sqlx::query(
+        "SELECT pl.tipo, etiqueta_placa(pl.id) AS etiqueta, m.nombre AS material,
+                COALESCE(CASE WHEN jsonb_typeof(a.layout->'placements') = 'array' THEN jsonb_array_length(a.layout->'placements') END,
+                         (a.medidas->>'piezas_svg')::int, 0) AS piezas
+         FROM acomodos a JOIN materiales m ON m.id = a.material_id
+         LEFT JOIN placas pl ON pl.id = COALESCE(a.placa_elegida_id, a.placas_ids[1])
+         WHERE a.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&st.pool)
+    .await
+    .ok()
+    .flatten();
+    let Some(f) = fila else { return String::new() };
+    let tipo: Option<String> = f.get("tipo");
+    let etiqueta: Option<String> = f.get("etiqueta");
+    let piezas: i32 = f.get("piezas");
+    let material: String = f.get("material");
+    let donde = match (tipo.as_deref(), etiqueta) {
+        (Some("retazo"), Some(e)) => format!("pedacería {e}"),
+        (_, Some(e)) => format!("placa {e}"),
+        _ => "placa".into(),
+    };
+    format!("{piezas} pieza(s) en la {donde} de {material}.")
+}
+
+#[cfg(test)]
+mod pruebas_merma {
+    use super::*;
+
+    fn rect(w: f64, h: f64) -> Anillos {
+        vec![vec![[0.0, 0.0], [w, 0.0], [w, h], [0.0, h]]]
+    }
+
+    #[test]
+    fn sin_medida_de_merma_todo_se_guarda() {
+        let u = UmbralMerma::default();
+        assert!(sirve_como_pedaceria(&rect(5.0, 5.0), 25.0, u));
+        assert!(!sirve_como_pedaceria(&rect(5.0, 5.0), 0.0, u));
+    }
+
+    #[test]
+    fn la_medida_del_material_decide() {
+        let u = UmbralMerma { lado_mm: Some(30.0), area_mm2: Some(4000.0) };
+        assert!(!sirve_como_pedaceria(&rect(200.0, 20.0), 4000.0, u)); // muy angosto
+        assert!(!sirve_como_pedaceria(&rect(50.0, 50.0), 2500.0, u)); // poca área
+        assert!(sirve_como_pedaceria(&rect(80.0, 60.0), 4800.0, u));
+    }
 }

@@ -46,6 +46,8 @@ and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/014_apartado_
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/015_color_material_y_tracedraw.sql >/dev/null 2>>$BD_DIR/importar.log
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/016_historial_placas.sql >/dev/null 2>>$BD_DIR/importar.log
 and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/017_bajas_de_placas.sql >/dev/null 2>>$BD_DIR/importar.log
+and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/018_costos_separados_y_etiqueta_placas.sql >/dev/null 2>>$BD_DIR/importar.log
+and bd_psql -d $BD_NOMBRE -q -v ON_ERROR_STOP=1 -f $BD_DIR/esquema/019_merma_por_material_y_revision_pedaceria.sql >/dev/null 2>>$BD_DIR/importar.log
 or begin
     echo "✗ Falló la actualización. Detalles en $BD_DIR/importar.log"
     exit 1

@@ -14,6 +14,7 @@ const PREFIJO_BASE = "pos_laser_v2_base_";
 // Qué roles ven cada apartado (el admin ve todo).
 const PERMISOS_APARTADO = {
   "tab-tickets": ["vendedor", "disenador", "operador"],
+  "tab-acomodos": ["vendedor", "disenador", "operador"],
   "tab-inventario": ["vendedor"],
   "tab-materiales": ["vendedor"],
   "tab-proveedores": ["vendedor"],

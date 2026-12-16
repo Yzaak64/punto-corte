@@ -79,6 +79,7 @@ pub static MATERIALES: Entidad = Entidad {
         campo(&["rotaciones"], "rotaciones", Texto),
         campo(&["segundos_acomodo"], "segundos_acomodo", Entero),
         campo(&["tamano_merma_mm"], "tamano_merma_mm", Numero),
+        campo(&["merma_area_cm2"], "merma_area_cm2", Numero),
         campo(&["precio_es_estimado"], "precio_es_estimado", Bool),
         campo(&["contenido"], "contenido", Numero),
         campo(&["en_catalogo"], "en_catalogo", Bool),

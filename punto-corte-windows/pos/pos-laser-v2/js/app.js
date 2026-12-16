@@ -30,6 +30,7 @@ async function cargarTodosLosPartials() {
     cargarPartial("partials/tab-compras-balance.html", "slot-app"),
     cargarPartial("partials/tab-configuracion.html", "slot-app"),
     cargarPartial("partials/tab-sistema.html", "slot-app"),
+    cargarPartial("partials/tab-acomodos.html", "slot-app"),
     cargarPartial("partials/modales.html", "slot-modales"),
     cargarPartial("partials/produccion.html", "slot-modales"),
   ]);
@@ -76,6 +77,8 @@ function cambiarPestana(tabId) {
     renderizarProveedores();
   } else if (tabId === "tab-compras" && typeof renderizarCompras === "function") {
     renderizarCompras();
+  } else if (tabId === "tab-acomodos" && typeof cargarAcomodos === "function") {
+    cargarAcomodos();
   } else if (tabId === "tab-balance" && typeof cargarBalance === "function") {
     cargarBalance();
   } else if (tabId === "tab-usuarios" && typeof cargarUsuarios === "function") {

@@ -34,6 +34,15 @@ En la pantalla de inicio está la **carpeta bandeja del POS** (`archivos/bandeja
    - **Elegir espacio**: selecciona tus piezas y presiónalo. El POS busca en la pedacería y placas de ese material los **3 mejores espacios** (primero la pedacería). Elige uno de la lista y **Usar este espacio**: se pone en el dibujo con el color del material y tus piezas ya acomodadas (reemplaza a las que seleccionaste; Ctrl+Z lo deshace).
 4. **Mandar acomodo al POS**: **selecciona las piezas** acomodadas sobre la placa y presiónalo. Te pregunta si de acuerdo a la colocación aceptas que así se realizarán los cortes (**Sí / No**); solo con *Sí* se manda. Lo seleccionado fuera de la placa no se manda. El POS revisa margen y separación y contesta en el mismo panel. Si cumple, aparta solo lo que ocupan las piezas; al cerrar el corte (ticket en Listo) eso se descuenta y lo que sobra queda como pedacería con su forma, para el siguiente trabajo.
 
+   - El mensaje de respuesta dice en qué **placa o pedacería** quedó y cuántas piezas. La pedacería
+     lleva el número de la placa de la que salió (**12.1** = primera pedacería de la placa 12). Todo
+     queda en el POS › **Acomodos y cortes**.
+   - **Textos:** si hay textos sin convertir a curvas, el panel pregunta: *Sí* los convierte a curvas
+     y sigue (Ctrl+Z lo deshace), *No* manda sin ellos, *Cancelar* no manda.
+   - **Si el POS tarda** (Nestbolt calculando), el panel espera solo unos segundos y te devuelve
+     TraceDraw para que sigas trabajando; la respuesta la recoges con **Ver respuesta del POS**.
+     Presionar varias veces un botón mientras trabaja ya no repite el envío.
+
 ## Configuración de materiales
 
 Elige el material (escribe para buscar por nombre, proveedor o lugar) y ajusta: **margen al borde** del material, **separación entre piezas**, **giro de piezas** y **tiempo de Nestbolt**. (El color ya no va aquí: es el de «Material del negocio» en Asignar colores.) Vacío = usar el valor general. **Guardar en el POS** lo guarda en ese material (cada proveedor es un material distinto).

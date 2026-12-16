@@ -26,7 +26,10 @@ Public Sub PanelPOS()
     On Error GoTo SinVentana
     Set f = frmPOS
     On Error GoTo NoAbre
-    f.Show vbModeless
+    ' 0 = sin bloquear TraceDraw (se pueden seleccionar diseños con el panel abierto). No usar
+    ' vbModeless: TraceDraw no conoce esa constante y entonces usa el ShowModal del formulario,
+    ' que se pierde (queda en «bloquear») cada vez que TraceDraw guarda el proyecto de macros.
+    f.Show 0
     Exit Sub
 SinVentana:
     MsgBox "No encuentro la ventana del panel (frmPOS)." & vbCrLf & vbCrLf & _
@@ -226,6 +229,58 @@ Public Sub Revisar(ByVal figuras As Object, ByVal tabla As Object, ByVal sinOper
         End If
     Next i
 End Sub
+
+' Convierte a curvas los textos de las figuras (entrando en grupos; la plantilla no se toca).
+' Devuelve cuántos convirtió; «fallas» cuenta los que TraceDraw no pudo convertir.
+Public Function ConvertirTextos(ByVal figuras As Object, ByRef fallas As Long) As Long
+    Dim i As Long, s As Object, n As Long
+    n = 0
+    For i = 1 To figuras.Count
+        Set s = figuras.Item(i)
+        If Not EsDeLaPlantilla(s) Then
+            If EsGrupo(s) Then
+                n = n + ConvertirTextos(s.Shapes, fallas)
+            ElseIf s.Type = cdrTextShape Then
+                If ConvertirUnTexto(s) Then n = n + 1 Else fallas = fallas + 1
+            End If
+        End If
+    Next i
+    ConvertirTextos = n
+End Function
+
+Private Function ConvertirUnTexto(ByVal s As Object) As Boolean
+    On Error GoTo NoSePudo
+    s.ConvertToCurves
+    ConvertirUnTexto = True
+    Exit Function
+NoSePudo:
+    ConvertirUnTexto = False
+End Function
+
+' Espera (sin pasar de «segundos») a que aparezca alguno de los dos archivos que contesta el POS.
+' Mientras espera, TraceDraw no deja tocar el dibujo: por eso la espera es corta y, si el POS
+' tarda más, el panel suelta TraceDraw y la respuesta se recoge con «Ver respuesta».
+Public Function EsperarArchivos(ByVal a As String, ByVal b As String, ByVal segundos As Double) As Boolean
+    Dim t0 As Double
+    t0 = Timer
+    Do
+        If HayArchivo(a) Or HayArchivo(b) Then
+            Esperar 0.3
+            EsperarArchivos = True
+            Exit Function
+        End If
+        If Timer - t0 > segundos Or Timer < t0 Then Exit Do
+        Esperar 0.5
+    Loop
+    EsperarArchivos = False
+End Function
+
+Public Function HayArchivo(ByVal ruta As String) As Boolean
+    HayArchivo = False
+    If ruta = "" Then Exit Function
+    On Error Resume Next
+    HayArchivo = (Dir(ruta) <> "")
+End Function
 
 ' Texto con los avisos ("" si todo bien).
 Public Function Avisos(ByVal figuras As Object) As String

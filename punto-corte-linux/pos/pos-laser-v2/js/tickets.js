@@ -639,7 +639,9 @@ function recalcularTotalesTicket() {
     (window.inventarioTicketActual || []).forEach((item) => {
         subtotalInventario += (Number(item.cantidad) || 1) * (Number(item.precio_unitario) || 0);
     });
-    const manoObra = parseFloat(document.getElementById("tk-mano-obra")?.value) || 0;
+    // Corte + Diseño + Mano de obra: lo que cuesta hacer el trabajo (cada uno por separado en el Balance).
+    const manoObra = ["tk-costo-corte", "tk-costo-diseno", "tk-mano-obra"]
+        .reduce((s, id) => s + (parseFloat(document.getElementById(id)?.value) || 0), 0);
 
     const inputArea = document.getElementById("tk-area-total");
     const inputCostoMat = document.getElementById("tk-costo-material");
@@ -826,6 +828,8 @@ function abrirModalTicket(ticketId = null) {
     document.getElementById("tk-estado-pago").value = tk?.estado_pago || "pendiente_pago";
     document.getElementById("tk-disenador").value = tk?.disenador || "";
     document.getElementById("tk-operador").value = tk?.operador || "";
+    document.getElementById("tk-costo-corte").value = tk?.costo_corte ?? 0;
+    document.getElementById("tk-costo-diseno").value = tk?.costo_diseno ?? 0;
     document.getElementById("tk-mano-obra").value = tk?.mano_obra ?? 0;
     document.getElementById("tk-total").value = tk?.total ?? 0;
     document.getElementById("tk-anticipo").value = tk?.anticipo ?? 0;
@@ -899,6 +903,8 @@ function construirPayloadTicket() {
         estado_pago: document.getElementById("tk-estado-pago")?.value || "pendiente_pago",
         disenador: (document.getElementById("tk-disenador")?.value || "").trim(),
         operador: (document.getElementById("tk-operador")?.value || "").trim(),
+        costo_corte: parseFloat(document.getElementById("tk-costo-corte")?.value) || 0,
+        costo_diseno: parseFloat(document.getElementById("tk-costo-diseno")?.value) || 0,
         mano_obra: parseFloat(document.getElementById("tk-mano-obra")?.value) || 0,
         total,
         anticipo,
@@ -1068,7 +1074,7 @@ function inicializarTickets() {
     document.getElementById("tk-filtro-proveedor")?.addEventListener("change", renderizarMaterialesTicket);
     document.getElementById("tk-filtro-material")?.addEventListener("input", renderizarMaterialesTicket);
 
-    ["tk-mano-obra", "tk-total", "tk-anticipo", "tk-monto-pagado"].forEach((id) => {
+    ["tk-costo-corte", "tk-costo-diseno", "tk-mano-obra", "tk-total", "tk-anticipo", "tk-monto-pagado"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", recalcularTotalesTicket);
     });
 

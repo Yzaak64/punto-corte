@@ -878,6 +878,8 @@ function leerParametrosAcomodoMaterial() {
         separacion_mm: num("mat-separacion"),
         rotaciones: document.getElementById("mat-rotaciones")?.value || null,
         segundos_acomodo: num("mat-segundos"),
+        tamano_merma_mm: num("mat-merma-lado"),
+        merma_area_cm2: num("mat-merma-area"),
         color_relleno: document.getElementById("mat-color")?.value || "#d9b38c",
     };
 }
@@ -891,5 +893,7 @@ function escribirParametrosAcomodoMaterial(mat) {
     poner("mat-separacion", mat?.separacion_mm);
     poner("mat-rotaciones", mat?.rotaciones || "");
     poner("mat-segundos", mat?.segundos_acomodo);
+    poner("mat-merma-lado", mat?.tamano_merma_mm);
+    poner("mat-merma-area", mat?.merma_area_cm2);
     poner("mat-color", mat?.color_relleno || "#d9b38c");
 }

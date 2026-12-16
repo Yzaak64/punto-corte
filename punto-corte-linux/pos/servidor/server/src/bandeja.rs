@@ -267,8 +267,9 @@ pub async fn procesar_acomodos(st: &Estado) {
         let texto = match procesar_archivo(st, &json!({ "archivo": nombre }), "TraceDraw").await {
             Ok(r) => {
                 let id = r["acomodo_id"].as_i64().unwrap_or(0);
+                let donde = crate::acomodo::describir_acomodo(st, id as i32).await;
                 if r["valida"].as_bool().unwrap_or(false) {
-                    format!("✓ Acomodo #{id} de {folio} guardado: cumple margen y separación.\nEn la placa se apartó lo que ocupan las piezas; el resto sigue libre.\nAl pasar el ticket a Listo se cierra el corte (máquina y tiempo).")
+                    format!("✓ Acomodo #{id} de {folio} guardado: cumple margen y separación.\n{donde}\nEn la placa se apartó lo que ocupan las piezas; el resto sigue libre.\nLo ves en el POS › Acomodos y cortes. Al pasar el ticket a Listo se cierra el corte (máquina y tiempo).")
                 } else {
                     let problemas: Vec<String> = sqlx::query_scalar::<_, Value>("SELECT COALESCE(validacion->'problemas', '[]'::jsonb) FROM acomodos WHERE id = $1")
                         .bind(id as i32)
@@ -281,7 +282,7 @@ pub async fn procesar_acomodos(st: &Estado) {
                         .iter()
                         .map(|p| p.as_str().map(str::to_string).unwrap_or_else(|| p.to_string()))
                         .collect();
-                    format!("✗ El acomodo #{id} de {folio} no cumple:\n{}\nCorrígelo y vuelve a mandarlo, o en el POS usa «Ajustar con Nestbolt».", problemas.join("\n"))
+                    format!("✗ El acomodo #{id} de {folio} no cumple ({donde}):\n{}\nCorrígelo y vuelve a mandarlo, o en el POS usa «Ajustar con Nestbolt».", problemas.join("\n"))
                 }
             }
             Err(e) => {

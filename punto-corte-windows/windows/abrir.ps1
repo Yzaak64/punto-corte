@@ -2,6 +2,11 @@
 # Si el POS está apagado lo enciende y deja la vigilancia corriendo.
 # Con servidor.conf (Elegir servidor) abre el POS de otra computadora y aquí no enciende nada.
 . (Join-Path $PSScriptRoot 'comun.ps1')
+# Todavía sin configurar (la configuración no se terminó): el acceso abre la configuración.
+if (-not (Test-Path $ENV_FILE) -and -not (Test-Path (Join-Path $RAIZ 'servidor.conf'))) {
+    Start-Process (Join-Path $RAIZ 'Instalar.cmd') -WorkingDirectory $RAIZ
+    exit 0
+}
 $sc = Leer-Conf (Join-Path $RAIZ 'servidor.conf')
 $remoto = $sc['SERVIDOR']
 # Después de actualizar, el panel de TraceDraw vuelve a apuntar a la bandeja del servidor.

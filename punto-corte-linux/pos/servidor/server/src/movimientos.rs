@@ -551,6 +551,7 @@ pub async fn resumen_balance(
     // Tickets (las cotizaciones no cuentan como venta).
     let lista = crate::tickets::TICKETS.listar(&st.pool).await?;
     let (mut ventas, mut cobrado, mut por_cobrar, mut material, mut mano_obra, mut extra) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    let (mut corte, mut diseno) = (0.0, 0.0);
     let mut tickets = Vec::new();
     for tk in lista {
         let fecha = tk.get("creado_en").and_then(|v| v.as_str()).unwrap_or("").chars().take(10).collect::<String>();
@@ -565,17 +566,22 @@ pub async fn resumen_balance(
         }
         let (pendientes, costo_extra, costo_material) = crate::tickets::costos_ticket(&st, &tk).await?;
         let mo = como_f64(tk.get("mano_obra")).unwrap_or(0.0);
+        let co = como_f64(tk.get("costo_corte")).unwrap_or(0.0);
+        let di = como_f64(tk.get("costo_diseno")).unwrap_or(0.0);
         let resta = (total - pagado).max(0.0);
         ventas += total;
         cobrado += pagado;
         por_cobrar += resta;
         material += costo_material;
         mano_obra += mo;
+        corte += co;
+        diseno += di;
         extra += costo_extra;
         tickets.push(json!({
             "id": tk.get("id"), "folio": tk.get("folio"), "cliente": tk.get("cliente"), "fecha": fecha, "estado": estado,
             "total": total, "pagado": pagado, "resta": resta, "costo_material": costo_material, "mano_obra": mo,
-            "ganancia": ((total - costo_material - mo) * 100.0).round() / 100.0, "costo_extra": costo_extra,
+            "costo_corte": co, "costo_diseno": di,
+            "ganancia": ((total - costo_material - co - di - mo) * 100.0).round() / 100.0, "costo_extra": costo_extra,
             "precios_pendientes": pendientes,
         }));
     }
@@ -627,11 +633,12 @@ pub async fn resumen_balance(
     .fetch_one(&st.pool)
     .await?;
     let r2 = |v: f64| (v * 100.0).round() / 100.0;
-    let ganancia_tickets = ventas - material - mano_obra;
+    let ganancia_tickets = ventas - material - corte - diseno - mano_obra;
     Ok(Json(json!({
         "resumen": {
             "ventas": r2(ventas), "cobrado": r2(cobrado), "por_cobrar": r2(por_cobrar),
             "costo_material": r2(material), "mano_obra": r2(mano_obra), "ganancia_tickets": r2(ganancia_tickets),
+            "costo_corte": r2(corte), "costo_diseno": r2(diseno),
             "costo_extra": r2(extra),
             "compras_pagadas": r2(compras_pagadas), "compras_pendientes": r2(compras_pendientes),
             "gastos_negocio": r2(negocio), "gastos_personales": r2(personal),

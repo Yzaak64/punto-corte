@@ -15,7 +15,16 @@ Doble clic en **Instalar.cmd**. Si Windows dice «Windows protegió tu PC»: *M�
 3. Pone **Punto de corte** en el menú Inicio y el escritorio.
 
 ## Uso
-- **Abrir:** *Punto de corte* (menú Inicio o escritorio), en su propia ventana de Edge.
+- **Abrir:** *Punto de corte* (menú Inicio o escritorio), en su propia ventana de Edge. El instalador
+  crea esos accesos siempre; no hace falta volver a abrir el instalador para usar el POS. Si la
+  configuración no se terminó, el acceso abre la configuración.
+- **Acomodos y cortes** (en el POS): cada acomodo mandado desde TraceDraw, con su placa o pedacería
+  (12, 12.1, 12.1.1…) y cuántas piezas. **Ticket:** Corte, Diseño y Mano de obra van por separado y el
+  Balance calcula la ganancia con cada uno.
+- **Merma por material:** en cada material (Parámetros de acomodo) pones desde qué medida un pedazo ya
+  es merma; vacío = todo se guarda como pedacería. **Pedacería sin usar:** cuando algo lleva muchos días
+  sin usarse (Configuración, 90 de fábrica) sale una alerta con la lista para Conservar, pasar a Merma o
+  Desechar, y se puede imprimir para revisarla en el stock.
 - **Cambiar de servidor:** *Punto de corte - Elegir servidor* (menú Inicio) o **Elegir servidor.cmd**.
 - **Traer los datos de otro servidor:** **Traer datos.cmd** (pide un administrador del POS de allá).
 - **Entrar:** la pantalla de inicio de sesión muestra la dirección del POS para las otras computadoras y

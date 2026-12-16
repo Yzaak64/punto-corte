@@ -557,6 +557,8 @@ function renderizarBalance() {
     poner("bal-ingresos", r.cobrado);
     poner("bal-por-cobrar", r.por_cobrar);
     poner("bal-material", r.costo_material);
+    poner("bal-corte", r.costo_corte);
+    poner("bal-diseno", r.costo_diseno);
     poner("bal-mano-obra", r.mano_obra);
     poner("bal-ganancia", r.ganancia_tickets, true);
     const extraEl = document.getElementById("bal-extra");
@@ -592,13 +594,15 @@ function renderizarBalance() {
               <td data-label="Pagado">${formatearMoneda(t.pagado)}</td>
               <td data-label="Resta">${t.resta > 0 ? `<strong class="texto-error">${formatearMoneda(t.resta)}</strong>` : formatearMoneda(0)}</td>
               <td data-label="Material">${formatearMoneda(t.costo_material)}${t.precios_pendientes?.length ? ` <span class="badge badge-pendiente-precio" title="${escaparHtml(t.precios_pendientes.join(", "))}">estimado</span>` : ""}</td>
+              <td data-label="Corte">${formatearMoneda(t.costo_corte)}</td>
+              <td data-label="Diseño">${formatearMoneda(t.costo_diseno)}</td>
               <td data-label="Mano de obra">${formatearMoneda(t.mano_obra)}</td>
               <td data-label="Ganancia"><strong class="${t.ganancia < 0 ? "monto-extra-rojo" : "monto-extra-verde"}">${formatearMoneda(t.ganancia)}</strong></td>
               <td data-label="Costo extra">${htmlCostoExtra(t.costo_extra)}</td>
             </tr>`
                   )
                   .join("")
-            : `<tr><td colspan="10" class="texto-suave">No hay tickets en este periodo.</td></tr>`;
+            : `<tr><td colspan="12" class="texto-suave">No hay tickets en este periodo.</td></tr>`;
     }
     const tbodyC = document.getElementById("lista-balance-compras");
     if (tbodyC) {

@@ -391,7 +391,7 @@ pub struct FiltroPlacas {
 
 pub async fn listar_placas(State(st): State<Estado>, Query(f): Query<FiltroPlacas>) -> Resultado<Json<Vec<Value>>> {
     let filas = sqlx::query(
-        "SELECT to_jsonb(p) || jsonb_build_object('material', m.nombre, 'ticket_reserva', t.folio) AS fila
+        "SELECT to_jsonb(p) || jsonb_build_object('material', m.nombre, 'ticket_reserva', t.folio, 'etiqueta', etiqueta_placa(p.id)) AS fila
          FROM placas p JOIN materiales m ON m.id = p.material_id LEFT JOIN tickets t ON t.id = p.reservada_ticket_id
          WHERE ($1::int IS NULL OR p.material_id = $1) AND ($2 OR p.estado IN ('disponible', 'reservada'))
          ORDER BY m.nombre, p.tipo, p.area_util_mm2",
@@ -437,5 +437,55 @@ pub async fn cambiar_estado_placa(State(st): State<Estado>, Path(id): Path<i32>,
     .ok_or_else(|| ApiError::no_encontrado("Placa no encontrada"))?;
     sincronizar_stock_material(&mut tx, material_id).await?;
     tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// ---------------------------------------------------------------- revisión de pedacería sin usar
+
+/// GET /api/placas/sin-uso — pedacería (y placas ya cortadas) disponibles que llevan más de
+/// «pedaceria_dias_sin_uso» días sin usarse ni revisarse. Para decidir qué se conserva, qué pasa a
+/// merma y qué se desecha. Dice si por su medida ya entra en la merma del material.
+pub async fn pedaceria_sin_uso(State(st): State<Estado>) -> Resultado<Json<Value>> {
+    let dias: i64 = crate::comun::config_valor(&st.pool, "pedaceria_dias_sin_uso", "90").await.trim().parse().unwrap_or(90);
+    if dias <= 0 {
+        return Ok(Json(json!({ "dias": 0, "lista": [] })));
+    }
+    let filas = sqlx::query(
+        "WITH base AS (
+            SELECT p.*, m.nombre AS material, m.costo_placa, m.ancho_cm, m.alto_cm, m.tamano_merma_mm, m.merma_area_cm2,
+                   GREATEST(p.creado_en, COALESCE(p.revisada_en, p.creado_en),
+                            COALESCE((SELECT max(a.creado_en) FROM acomodos a
+                                      WHERE a.placa_elegida_id = p.id OR p.id = ANY(a.placas_ids)), p.creado_en)) AS ultimo
+            FROM placas p JOIN materiales m ON m.id = p.material_id
+            WHERE p.estado = 'disponible'
+              AND (p.tipo = 'retazo' OR jsonb_array_length(COALESCE(p.zonas_cortadas, '[]'::jsonb)) > 0)
+         )
+         SELECT jsonb_build_object(
+            'id', id, 'etiqueta', etiqueta_placa(id), 'tipo', tipo, 'material_id', material_id, 'material', material,
+            'ancho_mm', ancho_mm, 'alto_mm', alto_mm, 'area_cm2', round((area_util_mm2 / 100)::numeric, 1),
+            'ultimo_uso', to_char(ultimo, 'YYYY-MM-DD'),
+            'dias', floor(extract(epoch FROM now() - ultimo) / 86400)::int,
+            'valor', CASE WHEN COALESCE(ancho_cm, 0) * COALESCE(alto_cm, 0) > 0
+                          THEN round((costo_placa * (area_util_mm2 / 100) / (ancho_cm * alto_cm))::numeric, 2) END,
+            'chica_para_material', (COALESCE(merma_area_cm2, 0) > 0 AND area_util_mm2 / 100 < merma_area_cm2)
+                                OR (COALESCE(tamano_merma_mm, 0) > 0 AND LEAST(ancho_mm, alto_mm) < tamano_merma_mm)
+         ) AS fila
+         FROM base
+         WHERE ultimo < now() - make_interval(days => $1::int)
+         ORDER BY material, area_util_mm2",
+    )
+    .bind(dias as i32)
+    .fetch_all(&st.pool)
+    .await?;
+    let lista: Vec<Value> = filas.iter().map(|r| r.get::<Value, _>("fila")).collect();
+    Ok(Json(json!({ "dias": dias, "lista": lista })))
+}
+
+/// POST /api/placas/:id/conservar — se revisó y se queda: vuelve a contar los días desde hoy.
+pub async fn conservar_placa(State(st): State<Estado>, Path(id): Path<i32>) -> Resultado<StatusCode> {
+    let n = sqlx::query("UPDATE placas SET revisada_en = now() WHERE id = $1").bind(id).execute(&st.pool).await?.rows_affected();
+    if n == 0 {
+        return Err(ApiError::no_encontrado("Placa no encontrada"));
+    }
     Ok(StatusCode::NO_CONTENT)
 }

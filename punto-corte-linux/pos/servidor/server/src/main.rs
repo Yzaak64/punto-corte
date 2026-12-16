@@ -183,6 +183,8 @@ async fn main() {
         .route("/proveedores/:id", patch(catalogo::actualizar_proveedor).put(catalogo::actualizar_proveedor).delete(catalogo::eliminar_proveedor))
         // Placas y pedacería
         .route("/placas", get(placas::listar_placas).post(placas::crear_placa_manual))
+        .route("/placas/sin-uso", get(placas::pedaceria_sin_uso))
+        .route("/placas/:id/conservar", post(placas::conservar_placa))
         .route("/placas/:id/estado", post(placas::cambiar_estado_placa))
         .route("/placas/:id/historial", get(acomodo::historial_placa))
         .route("/placas/:id/eliminar", post(acomodo::eliminar_placa))
@@ -214,6 +216,7 @@ async fn main() {
         .route("/config/tarifas/sugerencias", get(configuracion::sugerencias_tarifas))
         .route("/config/tarifas/ajustar/:material_id", post(configuracion::aplicar_ajuste_tarifas))
         // Acomodo (Nestbolt) y cierre de corte
+        .route("/acomodos", get(acomodo::listar_acomodos))
         .route("/acomodos/espacios", get(acomodo::espacios))
         .route("/acomodos/plantilla", post(acomodo::plantilla))
         .route("/acomodos/:id/ajustar", post(acomodo::ajustar))

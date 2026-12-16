@@ -73,6 +73,12 @@ Section "Punto de corte" SecPrincipal
     DetailPrint "Revisando que nada choque con esta versión…"
     nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\windows\al-actualizar.ps1" -SinAbrir'
   ${EndIf}
+  ; Accesos para abrir el POS como cualquier programa (menú Inicio y escritorio), sin volver a
+  ; usar este instalador. Se crean siempre, aunque la configuración no se termine: si falta
+  ; configurar, el acceso abre la configuración.
+  SetOutPath "$INSTDIR"
+  CreateShortCut "$SMPROGRAMS\Punto de corte.lnk" "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\windows\abrir.ps1"' "$INSTDIR\windows\punto-corte.ico" 0 SW_SHOWMINIMIZED "" "Punto de corte"
+  CreateShortCut "$DESKTOP\Punto de corte.lnk" "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\windows\abrir.ps1"' "$INSTDIR\windows\punto-corte.ico" 0 SW_SHOWMINIMIZED "" "Punto de corte"
   ; Desinstalador y registro en «Aplicaciones instaladas» (solo para este usuario).
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PuntoCorte" "DisplayName" "Punto de corte"

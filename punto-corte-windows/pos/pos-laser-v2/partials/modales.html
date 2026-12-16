@@ -169,11 +169,22 @@ autocomplete="off"
 <label>Área total estimada (cm²)</label>
 <input type="text" id="tk-area-total" readonly value="0 cm²" />
 </div>
+<input type="hidden" id="tk-saldo" value="$0.00" />
+</div>
+<!-- Lo que cuesta hacer el trabajo, por separado: así el Balance calcula la ganancia de cada parte. -->
+<div class="fila-form">
 <div>
-<label for="tk-mano-obra">Corte / Diseño / Mano de obra ($)</label>
+<label for="tk-costo-corte">Corte ($)</label>
+<input type="number" step="0.01" min="0" id="tk-costo-corte" value="0" />
+</div>
+<div>
+<label for="tk-costo-diseno">Diseño ($)</label>
+<input type="number" step="0.01" min="0" id="tk-costo-diseno" value="0" />
+</div>
+<div>
+<label for="tk-mano-obra">Mano de obra ($)</label>
 <input type="number" step="0.01" min="0" id="tk-mano-obra" value="0" />
 </div>
-<input type="hidden" id="tk-saldo" value="$0.00" />
 </div>
 <div id="tk-resumen-cobro" class="resumen-cobro"></div>
 <p id="tk-aviso-precios" class="sugerencia-box oculto" style="margin-top:8px;"></p>
@@ -519,6 +530,20 @@ Precio estimado (falta el real)
 <input type="number" step="1" min="2" max="600" id="mat-segundos" placeholder="General" />
 </div>
 </div>
+<p class="texto-suave" style="margin:10px 0 4px;">
+Merma de este material: al cerrar un corte, los pedazos más chicos que esto se proponen como merma
+(se puede cambiar en el cierre). Vacío = no hay mínimo: todo se guarda como pedacería.
+</p>
+<div class="fila-form">
+<div>
+<label for="mat-merma-lado">Más angosto que (mm)</label>
+<input type="number" step="any" min="0" id="mat-merma-lado" placeholder="Sin mínimo" />
+</div>
+<div>
+<label for="mat-merma-area">o con menos área que (cm²)</label>
+<input type="number" step="any" min="0" id="mat-merma-area" placeholder="Sin mínimo" />
+</div>
+</div>
 </details>
 <div class="modal-pie">
 <button type="button" class="btn-secundario" onclick="cerrarModal('modal-material')">Cancelar</button>
@@ -708,5 +733,28 @@ Precio estimado (aún no es el real)
 <button type="submit" class="btn-primario">Guardar Gasto</button>
 </div>
 </form>
+</div>
+</div>
+
+<!-- Revisión de pedacería sin usar: conservar, pasar a merma o desechar -->
+<div id="modal-revision-pedaceria" class="modal oculto" role="dialog" aria-modal="true">
+<div class="modal-contenido" style="max-width:1100px;">
+<div class="modal-cabecera">
+<h3>🧹 Pedacería sin usar</h3>
+<button type="button" class="btn-secundario btn-sm" onclick="cerrarModal('modal-revision-pedaceria')">✖</button>
+</div>
+<p id="revision-pedaceria-intro" class="texto-suave"></p>
+<div class="tabla-contenedor">
+<table>
+<thead>
+<tr><th>Material</th><th>Pedacería</th><th>Medida</th><th>Área</th><th>Último uso</th><th>Valor aprox.</th><th>Decisión</th></tr>
+</thead>
+<tbody id="lista-revision-pedaceria"></tbody>
+</table>
+</div>
+<div class="modal-pie">
+<button type="button" class="btn-secundario" onclick="imprimirRevisionPedaceria()">🖨 Imprimir lista</button>
+<button type="button" class="btn-primario" onclick="cerrarModal('modal-revision-pedaceria')">Listo</button>
+</div>
 </div>
 </div>
